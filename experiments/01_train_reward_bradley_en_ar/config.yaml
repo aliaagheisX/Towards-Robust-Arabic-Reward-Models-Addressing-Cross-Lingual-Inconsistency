@@ -1,0 +1,38 @@
+# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "spawn an agent that write train_rm.py in src and
+# expirments/00_{expr_name}/config.yaml foreach expr we will try". Config format from docs/training_pseudocode.md.
+# Run: python -m src.train_rm experiments/01_train_reward_bradley_en_ar/config.yaml
+run_name: 01_train_reward_bradley_en_ar
+seed: 0
+model:
+  path: Qwen/Qwen3-0.6B        # HF id or local path (needs transformers >= 4.51)
+  dtype: bfloat16
+  gradient_checkpointing: true
+  lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj]}
+data:
+  root: data
+  train: [ultrafeedback_arabic, cultural_alignment]   # parallel mode
+  val: [ultrafeedback_arabic, cultural_alignment]     # validation splits
+  max_len: 1024              # tokens per sequence, prompt truncated from the left
+  max_train_samples: null    # set small numbers for smoke tests
+  max_val_samples: 1000
+loss:
+  w_en: 1.0
+  w_ar: 1.0
+  lam: 0.0
+  clamp_min: -10.0           # margin clamp inside the consistency term only
+  clamp_max: 10.0
+  detach_en: false              # ablation: true = English margin is a fixed target
+train:
+  epochs: 1
+  max_steps: null            # optional cap on optimizer steps
+  batch_size: 2              # pairs per forward (x2 langs x2 responses = 8 sequences)
+  eval_batch_size: 4
+  grad_accum: 16             # 32 pairs per optimizer step
+  lr: 2.0e-4
+  weight_decay: 0.0
+  warmup_ratio: 0.03
+  max_grad_norm: 1.0
+  log_every: 10
+  eval_every: 250
+  num_workers: 2
+  output_dir: outputs/01_train_reward_bradley_en_ar

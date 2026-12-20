@@ -9,3 +9,14 @@ DPO-mix-7k-Arabic is dropped: about 20% of its rows are bad translations (transl
 We drop every pair whose English or Arabic prompt also appears in the ArabPref test set (22 pairs).
 Because the two come from the same source, ArabPref is reported as an **in-domain** test.
 M-RewardBench and MM-Eval share no source with the training data and are the **out-of-domain** tests.
+
+**Cleaning `cultural_alignment`.** In about 7% of rows the Arabic "prompt" is an answer to the English question, not a translation of it.
+Rules, checked by hand on 50 length outliers plus random samples:
+- drop if the English prompt has `?` but the Arabic one has no `?`/`؟`;
+- drop if the Arabic/English prompt length ratio, with diacritics removed, is outside 0.5–1.5;
+- drop if the chosen or rejected ratio is below 0.4;
+- drop if the English asks how to greet or thank someone and the Arabic prompt is the greeting itself;
+- drop refusals and duplicates;
+- strip `Prompt:`/`Accept:`/`Reject:` labels.
+
+15,530 → 14,184 pairs. About 10% of labels are still weak (the rejected answer is not clearly bad); no cheap rule catches them.
