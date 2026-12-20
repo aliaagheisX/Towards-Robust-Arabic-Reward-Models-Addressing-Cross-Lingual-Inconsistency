@@ -17,8 +17,9 @@ from loguru import logger
 
 import torch
 import torch.nn.functional as F
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, PeftModel, get_peft_model
 from torch.utils.data import ConcatDataset, DataLoader, Subset
+from tqdm.auto import tqdm
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_cosine_schedule_with_warmup
 
 from src.datasets import CulturalAlignmentDataset, UltraFeedbackArabicDataset
@@ -26,21 +27,20 @@ from src.datasets import CulturalAlignmentDataset, UltraFeedbackArabicDataset
 TRAIN_DATASETS = {cls.NAME: cls for cls in (UltraFeedbackArabicDataset, CulturalAlignmentDataset)}
 
 
-def build_model(cfg: dict):
+def build_model(cfg: dict, resume: Path | None = None):
     m = cfg["model"]
     tok = AutoTokenizer.from_pretrained(m["path"])
-    tok.padding_side = "right"  # the scalar head reads the last non-pad token
-    if tok.pad_token is None:
-        tok.pad_token = tok.eos_token
-
-    model = AutoModelForSequenceClassification.from_pretrained(m["path"], num_labels=1, torch_dtype=getattr(torch, m.get("dtype", "bfloat16")))
-    model.config.pad_token_id = tok.pad_token_id
-    if m.get("gradient_checkpointing", False):
+    model = AutoModelForSequenceClassification.from_pretrained(m["path"], num_labels=1, torch_dtype=getattr(torch, m["dtype"]))
+    model.config.pad_token_id = tok.pad_token_id  # Qwen3 config.json has none; the head needs it to find the last token
+    if m["gradient_checkpointing"]:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-    lora = m["lora"]
-    model = get_peft_model(model, LoraConfig(  # task_type SEQ_CLS keeps the "score" head trainable (modules_to_save)
-        task_type="SEQ_CLS", r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
-        target_modules=lora["target_modules"]))
+    if resume:  # adapter + score head from a checkpoint
+        model = PeftModel.from_pretrained(model, str(resume), is_trainable=True)
+    else:
+        lora = m["lora"]
+        model = get_peft_model(model, LoraConfig(  # task_type SEQ_CLS keeps the "score" head trainable (modules_to_save)
+            task_type="SEQ_CLS", r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
+            target_modules=lora["target_modules"]))
     model.print_trainable_parameters()
     return model, tok
 
@@ -110,6 +110,25 @@ def load_split(cfg: dict, names: list[str], split: str, max_samples: int | None)
     return ds
 
 
+def save_checkpoint(model, opt, sched, step: int, best: float, out: Path, keep: int) -> None:
+    """HF-format checkpoint of the LoRA adapter + score head only, plus optimizer state to resume."""
+    path = out / f"checkpoint-{step}"
+    model.save_pretrained(str(path))
+    torch.save({"step": step, "best": best, "opt": opt.state_dict(), "sched": sched.state_dict()},
+               path / "trainer_state.pt")
+    for old in sorted(out.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))[:-keep]:
+        shutil.rmtree(old)
+    logger.info(f"saved checkpoint {path}")
+
+
+def find_resume(out: Path, resume_from: str | None) -> Path | None:
+    """resume_from: null, a checkpoint folder, or "latest" (newest checkpoint-* in output_dir)."""
+    if resume_from != "latest":
+        return Path(resume_from) if resume_from else None
+    ckpts = sorted(out.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))
+    return ckpts[-1] if ckpts else None
+
+
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text())
     random.seed(cfg["seed"])
@@ -117,58 +136,80 @@ def main(config_path: str) -> None:
     d, t = cfg["data"], cfg["train"]
     out = Path(t["output_dir"])
     out.mkdir(parents=True, exist_ok=True)
+    logger.remove()
+    logger.add(lambda msg: tqdm.write(msg, end=""), colorize=True)  # log lines don't break the progress bar
     logger.add(out / "train.log")
 
-    model, tok = build_model(cfg)
+    resume = find_resume(out, t.get("resume_from"))
+    model, tok = build_model(cfg, resume)
     model.to("cuda" if torch.cuda.is_available() else "cpu")
     collate = make_collate(tok, d["max_len"])
     train = load_split(cfg, d["train"], "train", d.get("max_train_samples"))
     val = load_split(cfg, d["val"], "validation", d.get("max_val_samples"))
     logger.info(f"train pairs {len(train)}, val pairs {len(val)}")
-    loader = DataLoader(train, t["batch_size"], shuffle=True, collate_fn=collate, num_workers=t.get("num_workers", 2))
     val_loader = DataLoader(val, t.get("eval_batch_size", t["batch_size"]), collate_fn=collate)
 
-    total = t["epochs"] * (len(loader) // t["grad_accum"])
-    if t.get("max_steps"):
-        total = min(total, t["max_steps"]) if total else t["max_steps"]
+    bs, ga = t["batch_size"], t["grad_accum"]
+    steps_per_epoch = len(train) // (bs * ga)
+    total = min(t["epochs"] * steps_per_epoch, t.get("max_steps") or math.inf)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=t["lr"], weight_decay=t.get("weight_decay", 0.0))
     sched = get_cosine_schedule_with_warmup(opt, math.ceil(t["warmup_ratio"] * total), total)
 
-    step, best, running = 0, -1.0, {}
+    step, best = 0, -1.0
+    if resume:
+        state = torch.load(resume / "trainer_state.pt", weights_only=False)
+        opt.load_state_dict(state["opt"])
+        sched.load_state_dict(state["sched"])
+        step, best = state["step"], state["best"]
+        logger.info(f"resumed from {resume} at step {step}")
+
+    running, n_logged = {}, 0
+    pbar = tqdm(total=total, initial=step, desc=cfg["run_name"])
     model.train()
-    for epoch in range(t["epochs"]):
+    for epoch in range(step // steps_per_epoch, t["epochs"]):
+        # fixed order per epoch, so a resumed run skips exactly the pairs already seen
+        order = torch.randperm(len(train), generator=torch.Generator().manual_seed(cfg["seed"] + epoch)).tolist()
+        order = order[(step % steps_per_epoch) * bs * ga: steps_per_epoch * bs * ga]
+        loader = DataLoader(Subset(train, order), bs, collate_fn=collate, num_workers=t.get("num_workers", 2))
         for i, batch in enumerate(loader):
             loss, logs = reward_loss(model, batch, **cfg["loss"])
-            (loss / t["grad_accum"]).backward()
-            for k, v in logs | {"loss": loss.item()}.items():
-                running[k] = running.get(k, 0.0) + v / t["grad_accum"]
-            if (i + 1) % t["grad_accum"]:
+            (loss / ga).backward()
+            for k, v in (logs | {"loss": loss.item()}).items():
+                running[k] = running.get(k, 0.0) + v / ga
+            if (i + 1) % ga:
                 continue
             torch.nn.utils.clip_grad_norm_(params, t.get("max_grad_norm", 1.0))
             opt.step()
             sched.step()
             opt.zero_grad(set_to_none=True)
             step += 1
-            if step % t.get("log_every", 10) == 0 or step == 1:
+            n_logged += 1
+            pbar.update()
+            if step % t.get("log_every", 10) == 0 or step == 1:  # averages over the steps since the last log
+                avg = {k: v / n_logged for k, v in running.items()}
+                pbar.set_postfix(loss=f"{avg['loss']:.4f}")
                 mem = torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else 0
                 logger.info(f"step {step}/{total} lr {sched.get_last_lr()[0]:.2e} mem {mem:.2f}GB "
-                            + " ".join(f"{k} {v:.4f}" for k, v in running.items()))
-            running = {}
+                            + " ".join(f"{k} {v:.4f}" for k, v in avg.items()))
+                running, n_logged = {}, 0
             if step % t["eval_every"] == 0 or step == total:
                 metrics = evaluate(model, val_loader)
                 score = (metrics["acc_en"] + metrics["acc_ar"]) / 2
                 logger.info(f"eval step {step}: " + " ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
                 if score > best:
                     best = score
-                    model.save_pretrained(out / "best")
+                    model.save_pretrained(str(out / "best"))
                     logger.info(f"saved best (mean acc {best:.4f}) to {out / 'best'}")
+            if step % t["save_every"] == 0 or step == total:
+                save_checkpoint(model, opt, sched, step, best, out, t.get("save_total_limit", 2))
             if step >= total:
                 break
         if step >= total:
             break
+    pbar.close()
 
-    model.save_pretrained(out / "final")
+    model.save_pretrained(str(out / "final"))
     tok.save_pretrained(out / "final")
     shutil.copy(config_path, out / "config.yaml")
     logger.info(f"done, best mean acc {best:.4f}, saved to {out}")
