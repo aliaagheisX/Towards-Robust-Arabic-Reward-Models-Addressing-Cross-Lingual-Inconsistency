@@ -150,8 +150,11 @@ def main(config_path: str) -> None:
 
     resume = find_resume(out, t.get("resume_from"))
     use_wandb = bool(cfg.get("wandb_project"))  # null disables; needs WANDB_API_KEY in the environment
-    if use_wandb:  # id = run_name, so a resumed run continues the same wandb run
-        wandb.init(project=cfg["wandb_project"], name=cfg["run_name"], id=cfg["run_name"], resume="allow", config=cfg)
+    if use_wandb:  # id saved in output_dir, so a resumed run continues the same wandb run and a fresh one gets a new id
+        id_file = out / "wandb_id"
+        run_id = id_file.read_text() if id_file.exists() else wandb.util.generate_id()
+        id_file.write_text(run_id)
+        wandb.init(project=cfg["wandb_project"], name=cfg["run_name"], id=run_id, resume="allow", config=cfg)
     model, tok = build_model(cfg, resume)
     model.to("cuda" if torch.cuda.is_available() else "cpu")
     collate = make_collate(tok, d["max_len"])
