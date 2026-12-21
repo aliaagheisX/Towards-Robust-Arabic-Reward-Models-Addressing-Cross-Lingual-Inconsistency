@@ -104,7 +104,10 @@ def evaluate(model, loader) -> dict:
 
 
 def load_split(cfg: dict, names: list[str], split: str, max_samples: int | None):
-    ds = ConcatDataset([TRAIN_DATASETS[n](cfg["data"]["root"], split, mode="parallel") for n in names])
+    parts = []
+    for name in names:
+        parts.append(TRAIN_DATASETS[name](cfg["data"]["root"], split, mode="parallel"))
+    ds = ConcatDataset(parts)
     if max_samples and max_samples < len(ds):
         ds = Subset(ds, random.Random(cfg["seed"]).sample(range(len(ds)), max_samples))
     return ds

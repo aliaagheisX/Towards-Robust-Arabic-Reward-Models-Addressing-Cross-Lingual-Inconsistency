@@ -1,3 +1,5 @@
+# Renames and utils.py by Claude Opus 5.5 (claude-opus-5-5). User prompt: "rename functions name _promelm _side move
+# _write to dataset/utils.py do it in all datasets ... make it like actions convert_row_to_* ... option A and rebane"
 """UltraFeedback (binarized) in Arabic, paired with the English original. Training data.
 
 * Arabic: alielfilali01/ultrafeedback-arabic, splits train / test
@@ -23,6 +25,8 @@ from datasets import load_dataset
 from loguru import logger
 from torch.utils.data import Dataset
 
+from .utils import load_records_for_mode, write_jsonl
+
 
 class UltraFeedbackArabicDataset(Dataset):
     """Parallel English-Arabic UltraFeedback preference pairs.
@@ -39,23 +43,14 @@ class UltraFeedbackArabicDataset(Dataset):
     AR_REPO = "alielfilali01/ultrafeedback-arabic"
     EN_REPO = "HuggingFaceH4/ultrafeedback_binarized"
     EN_SPLIT = {"train": "train_prefs", "test": "test_prefs"}  # Arabic split -> English split
-    VALIDATION_FRACTION = 0.05
-    SEED = 0
 
     def __init__(self, root: str | Path = "data", split: str = "train", mode: str = "parallel"):
         path = Path(root) / self.NAME / f"{split}.jsonl"
         if not path.exists():
             raise FileNotFoundError(f"{path} not found, run UltraFeedbackArabicDataset.download() first")
 
-        with path.open(encoding="utf-8") as f:
-            records = [json.loads(line) for line in f if line.strip()]
-        if mode == "parallel":
-            records = [r for r in records if r["en"] is not None and r["ar"] is not None]
-        else:
-            records = [r for r in records if r[mode] is not None]
-
+        self.records = load_records_for_mode(path, mode)
         self.mode = mode
-        self.records = records
 
     def __len__(self) -> int:
         return len(self.records)
@@ -67,7 +62,7 @@ class UltraFeedbackArabicDataset(Dataset):
         return {"id": record["id"], "lang": self.mode, **record[self.mode], "meta": record["meta"]}
 
     @staticmethod
-    def _side(chosen_chat: list | str, rejected_chat: list | str) -> dict:
+    def _convert_chats_to_preference(chosen_chat: list | str, rejected_chat: list | str) -> dict:
         """Turn two full chats into {prompt, chosen, rejected}.
 
         The prompt is the history before the final assistant reply.
@@ -87,7 +82,7 @@ class UltraFeedbackArabicDataset(Dataset):
         return {"prompt": chats[0][:-1], "chosen": chats[0][-1]["content"], "rejected": chats[1][-1]["content"]}
 
     @staticmethod
-    def _build(ar_split: str) -> list[dict]:
+    def _align_english_arabic(ar_split: str) -> list[dict]:
         """Join one Arabic split with its English split and return the kept records."""
         arabic = load_dataset(UltraFeedbackArabicDataset.AR_REPO, split=ar_split)
         english = load_dataset(UltraFeedbackArabicDataset.EN_REPO, split=UltraFeedbackArabicDataset.EN_SPLIT[ar_split])
@@ -109,8 +104,8 @@ class UltraFeedbackArabicDataset(Dataset):
                 skipped["tie"] += 1
                 continue
             try:
-                en_side = UltraFeedbackArabicDataset._side(en_row["chosen"], en_row["rejected"])
-                ar_side = UltraFeedbackArabicDataset._side(ar_row["chosen"], ar_row["rejected"])
+                en_side = UltraFeedbackArabicDataset._convert_chats_to_preference(en_row["chosen"], en_row["rejected"])
+                ar_side = UltraFeedbackArabicDataset._convert_chats_to_preference(ar_row["chosen"], ar_row["rejected"])
             except (ValueError, KeyError, TypeError):
                 skipped["malformed"] += 1
                 continue
@@ -128,22 +123,12 @@ class UltraFeedbackArabicDataset(Dataset):
         return records
 
     @staticmethod
-    def _write(root: str | Path, split: str, records: list[dict]) -> None:
-        """Write records to <root>/<NAME>/<split>.jsonl."""
-        path = Path(root) / UltraFeedbackArabicDataset.NAME / f"{split}.jsonl"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8") as f:
-            for record in records:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
-        logger.info(f"wrote {len(records)} records to {path}")
-
-    @staticmethod
-    def download(root: str | Path = "data") -> None:
+    def download(root: str | Path = "data", validation_fraction: float = 0.05, seed: int = 0) -> None:
         """Download both sides, join and filter them, write train / validation / test."""
-        train = UltraFeedbackArabicDataset._build("train")
-        random.Random(UltraFeedbackArabicDataset.SEED).shuffle(train)
-        n_val = int(len(train) * UltraFeedbackArabicDataset.VALIDATION_FRACTION)
+        train = UltraFeedbackArabicDataset._align_english_arabic("train")
+        random.Random(seed).shuffle(train)
+        n_val = int(len(train) * validation_fraction)
 
-        UltraFeedbackArabicDataset._write(root, "train", train[n_val:])
-        UltraFeedbackArabicDataset._write(root, "validation", train[:n_val])
-        UltraFeedbackArabicDataset._write(root, "test", UltraFeedbackArabicDataset._build("test"))
+        write_jsonl(Path(root) / UltraFeedbackArabicDataset.NAME / "train.jsonl", train[n_val:])
+        write_jsonl(Path(root) / UltraFeedbackArabicDataset.NAME / "validation.jsonl", train[:n_val])
+        write_jsonl(Path(root) / UltraFeedbackArabicDataset.NAME / "test.jsonl", UltraFeedbackArabicDataset._align_english_arabic("test"))
