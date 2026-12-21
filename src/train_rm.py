@@ -286,6 +286,8 @@ def main(config_path: str) -> None:
                     push("best")
             if step % t["save_every"] == 0 or step == total:
                 save_checkpoint(model, opt, sched, scaler, step, best, out, t.get("save_total_limit", 2))
+                if use_wandb:  # so a resume from the hub checkpoint continues the same wandb run
+                    shutil.copy(out / "wandb_id", out / f"checkpoint-{step}")
                 push(f"checkpoint-{step}")
             if step >= total:
                 break

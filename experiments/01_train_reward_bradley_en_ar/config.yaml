@@ -38,8 +38,8 @@ train:
   group_by_length: 50        # optimizer steps per length-sorted group (HF-style, less padding); null disables
   log_every: 10
   eval_every: 250
-  save_every: 250            # LoRA-only HF checkpoint (adapter + score head + optimizer state)
+  save_every: 100            # LoRA-only HF checkpoint (adapter + score head + optimizer state)
   save_total_limit: 2
-  resume_from: null          # null, a checkpoint folder, or "latest" (newest checkpoint-* in output_dir)
+  resume_from: latest        # null, a checkpoint folder, or "latest" (newest checkpoint-* in output_dir; none = from scratch)
   num_workers: 2
   output_dir: outputs/01_train_reward_bradley_en_ar
