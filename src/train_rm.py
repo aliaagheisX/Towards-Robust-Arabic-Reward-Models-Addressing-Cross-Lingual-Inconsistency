@@ -1,6 +1,7 @@
 # fp16 autocast + GradScaler (train.amp) added by Claude Opus 5.5 (claude-opus-5-5). User prompt: "Okay change it push it
 # the repo ... and yes start two expirements" (Kaggle T4 GPUs have no fast bfloat16)
 # wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
+# hub_repo (checkpoint upload) added by Claude Opus 5.5. User prompt: "I added HF_TOKEN on kaggle"
 # train.sort_within_step added by Claude Opus 5.5. User prompt: "Can't we sort training samples before?" ... "Yes add it"
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
@@ -22,6 +23,7 @@ from loguru import logger
 import torch
 import wandb
 import torch.nn.functional as F
+from huggingface_hub import HfApi
 from peft import LoraConfig, PeftModel, get_peft_model
 from torch.utils.data import ConcatDataset, DataLoader, Subset
 from tqdm.auto import tqdm
@@ -163,6 +165,11 @@ def main(config_path: str) -> None:
         id_file.write_text(run_id)
         wandb.init(project=cfg["wandb_project"], name=cfg["run_name"], id=run_id, resume="allow", config=cfg)
     model, tok = build_model(cfg, resume)
+    hub = HfApi() if cfg.get("hub_repo") else None  # private repo, needs HF_TOKEN; one folder per run_name
+    if hub:
+        hub.create_repo(cfg["hub_repo"], private=True, exist_ok=True)
+    push = lambda folder: hub and hub.upload_folder(repo_id=cfg["hub_repo"], folder_path=str(out / folder),
+                                                    path_in_repo=f"{cfg['run_name']}/{folder}", run_as_future=True)
     model.to("cuda" if torch.cuda.is_available() else "cpu")
     collate = make_collate(tok, d["max_len"])
     train = load_split(cfg, d["train"], "train", d.get("max_train_samples"))
@@ -243,8 +250,10 @@ def main(config_path: str) -> None:
                     best = score
                     model.save_pretrained(str(out / "best"))
                     logger.info(f"saved best (mean acc {best:.4f}) to {out / 'best'}")
+                    push("best")
             if step % t["save_every"] == 0 or step == total:
                 save_checkpoint(model, opt, sched, scaler, step, best, out, t.get("save_total_limit", 2))
+                push(f"checkpoint-{step}")
             if step >= total:
                 break
         if step >= total:
@@ -254,6 +263,8 @@ def main(config_path: str) -> None:
     model.save_pretrained(str(out / "final"))
     tok.save_pretrained(out / "final")
     shutil.copy(config_path, out / "config.yaml")
+    shutil.copy(config_path, out / "final" / "config.yaml")
+    push("final")
     logger.info(f"done, best mean acc {best:.4f}, saved to {out}")
     if use_wandb:
         wandb.finish()

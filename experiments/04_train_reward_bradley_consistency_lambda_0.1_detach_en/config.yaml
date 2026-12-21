@@ -4,6 +4,7 @@
 run_name: 04_train_reward_bradley_consistency_lambda_0.1_detach_en
 seed: 0
 wandb_project: arabic-reward-model   # null disables wandb
+hub_repo: aliaagheis/arabic-reward-model   # private HF repo for checkpoints (needs HF_TOKEN); null disables
 model:
   path: Qwen/Qwen3-0.6B        # HF id or local path (needs transformers >= 4.51)
   dtype: float32              # fp32 weights + fp16 autocast (train.amp): T4 has no fast bfloat16
