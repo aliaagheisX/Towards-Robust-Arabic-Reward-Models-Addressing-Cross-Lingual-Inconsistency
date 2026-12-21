@@ -3,7 +3,7 @@
 # wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
 # hub_repo (checkpoint upload) added by Claude Opus 5.5. User prompt: "I added HF_TOKEN on kaggle"
 # train.group_by_length (HF-style) and fp32 trainable params on an fp16 base added by Claude Opus 5.5. User prompt:
-# "Can we turn off grad checkpoint and increase batch size ..." ... "Okay let's do plan"
+# "Can we turn off grad checkpoint and increase batch size ..." ... "Okay let's do plan"; sdpa GQA patch from the same plan
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
@@ -29,9 +29,15 @@ from huggingface_hub import HfApi
 from peft import LoraConfig, PeftModel, get_peft_model
 from torch.utils.data import ConcatDataset, DataLoader, Subset
 from tqdm.auto import tqdm
+import transformers.integrations.sdpa_attention as sdpa_attention
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_cosine_schedule_with_warmup
 
 from src.datasets import CulturalAlignmentDataset, UltraFeedbackArabicDataset
+
+# With an all-ones mask HF asks SDPA for enable_gqa, which on T4 (no flash attention) only the math kernel supports:
+# it stores the full attention matrix (2x memory, ~40% slower, measured). Repeating k/v instead keeps the
+# memory-efficient kernel for every batch.
+sdpa_attention.use_gqa_in_sdpa = lambda *args, **kwargs: False
 
 TRAIN_DATASETS = {cls.NAME: cls for cls in (UltraFeedbackArabicDataset, CulturalAlignmentDataset)}
 
