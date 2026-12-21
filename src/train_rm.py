@@ -1,6 +1,7 @@
 # fp16 autocast + GradScaler (train.amp) added by Claude Opus 5.5 (claude-opus-5-5). User prompt: "Okay change it push it
 # the repo ... and yes start two expirements" (Kaggle T4 GPUs have no fast bfloat16)
 # wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
+# train.sort_within_step added by Claude Opus 5.5. User prompt: "Can't we sort training samples before?" ... "Yes add it"
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
@@ -107,6 +108,12 @@ def evaluate(model, loader) -> dict:
             "flip": ((en > 0) != (ar > 0)).float().mean().item()}
 
 
+def pair_length(record: dict, langs: list[str]) -> int:
+    """Characters of prompt + longer response in the longest used language: a cheap proxy for the padded length."""
+    side = lambda p: sum(len(m["content"]) for m in p["prompt"]) + max(len(p["chosen"]), len(p["rejected"]))
+    return max(side(record[lang]) for lang in langs)
+
+
 def load_split(cfg: dict, names: list[str], split: str, max_samples: int | None):
     parts = []
     for name in names:
@@ -184,6 +191,11 @@ def main(config_path: str) -> None:
         step, best = state["step"], state["best"]
         logger.info(f"resumed from {resume} at step {step}")
 
+    # sort_within_step: sort each step's bs*ga pairs by length before splitting them into micro-batches.
+    # Same pairs per step, so the same gradient; only padding (and so time) goes down.
+    langs = ["en"] if (cfg["loss"]["w_ar"] == 0 and cfg["loss"]["lam"] == 0) else ["en", "ar"]
+    lengths = [pair_length(train[i], langs) for i in range(len(train))] if t.get("sort_within_step", True) else None
+
     running, n_logged = {}, 0
     pbar = tqdm(total=total, initial=step, desc=cfg["run_name"])
     model.train()
@@ -191,6 +203,8 @@ def main(config_path: str) -> None:
         # fixed order per epoch, so a resumed run skips exactly the pairs already seen
         order = torch.randperm(len(train), generator=torch.Generator().manual_seed(cfg["seed"] + epoch)).tolist()
         order = order[(step % steps_per_epoch) * bs * ga: steps_per_epoch * bs * ga]
+        if lengths:
+            order = [i for s in range(0, len(order), bs * ga) for i in sorted(order[s:s + bs * ga], key=lengths.__getitem__)]
         loader = DataLoader(Subset(train, order), bs, collate_fn=collate, num_workers=t.get("num_workers", 2))
         for i, batch in enumerate(loader):
             with autocast():
