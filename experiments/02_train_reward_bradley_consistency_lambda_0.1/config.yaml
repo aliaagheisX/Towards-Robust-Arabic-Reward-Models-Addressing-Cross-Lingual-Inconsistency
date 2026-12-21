@@ -3,9 +3,10 @@
 # Run: python -m src.train_rm experiments/02_train_reward_bradley_consistency_lambda_0.1/config.yaml
 run_name: 02_train_reward_bradley_consistency_lambda_0.1
 seed: 0
+wandb_project: arabic-reward-model   # null disables wandb
 model:
   path: Qwen/Qwen3-0.6B        # HF id or local path (needs transformers >= 4.51)
-  dtype: bfloat16
+  dtype: float32              # fp32 weights + fp16 autocast (train.amp): T4 has no fast bfloat16
   gradient_checkpointing: true
   lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj]}
 data:
@@ -32,6 +33,7 @@ train:
   weight_decay: 0.0
   warmup_ratio: 0.03
   max_grad_norm: 1.0
+  amp: float16               # null, float16 (with GradScaler) or bfloat16
   log_every: 10
   eval_every: 250
   save_every: 250            # LoRA-only HF checkpoint (adapter + score head + optimizer state)

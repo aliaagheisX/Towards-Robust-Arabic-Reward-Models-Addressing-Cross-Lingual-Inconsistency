@@ -1,3 +1,6 @@
+# fp16 autocast + GradScaler (train.amp) added by Claude Opus 5.5 (claude-opus-5-5). User prompt: "Okay change it push it
+# the repo ... and yes start two expirements" (Kaggle T4 GPUs have no fast bfloat16)
+# wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
@@ -16,6 +19,7 @@ from pathlib import Path
 from loguru import logger
 
 import torch
+import wandb
 import torch.nn.functional as F
 from peft import LoraConfig, PeftModel, get_peft_model
 from torch.utils.data import ConcatDataset, DataLoader, Subset
@@ -113,11 +117,12 @@ def load_split(cfg: dict, names: list[str], split: str, max_samples: int | None)
     return ds
 
 
-def save_checkpoint(model, opt, sched, step: int, best: float, out: Path, keep: int) -> None:
+def save_checkpoint(model, opt, sched, scaler, step: int, best: float, out: Path, keep: int) -> None:
     """HF-format checkpoint of the LoRA adapter + score head only, plus optimizer state to resume."""
     path = out / f"checkpoint-{step}"
     model.save_pretrained(str(path))
-    torch.save({"step": step, "best": best, "opt": opt.state_dict(), "sched": sched.state_dict()},
+    torch.save({"step": step, "best": best, "opt": opt.state_dict(), "sched": sched.state_dict(),
+                "scaler": scaler.state_dict()},
                path / "trainer_state.pt")
     for old in sorted(out.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1]))[:-keep]:
         shutil.rmtree(old)
@@ -144,6 +149,9 @@ def main(config_path: str) -> None:
     logger.add(out / "train.log")
 
     resume = find_resume(out, t.get("resume_from"))
+    use_wandb = bool(cfg.get("wandb_project"))  # null disables; needs WANDB_API_KEY in the environment
+    if use_wandb:  # id = run_name, so a resumed run continues the same wandb run
+        wandb.init(project=cfg["wandb_project"], name=cfg["run_name"], id=cfg["run_name"], resume="allow", config=cfg)
     model, tok = build_model(cfg, resume)
     model.to("cuda" if torch.cuda.is_available() else "cpu")
     collate = make_collate(tok, d["max_len"])
@@ -158,12 +166,18 @@ def main(config_path: str) -> None:
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=t["lr"], weight_decay=t.get("weight_decay", 0.0))
     sched = get_cosine_schedule_with_warmup(opt, math.ceil(t["warmup_ratio"] * total), total)
+    # train.amp: null (run in model.dtype) or float16 / bfloat16 autocast; float16 also needs a GradScaler
+    amp = getattr(torch, t["amp"]) if t.get("amp") else None
+    scaler = torch.amp.GradScaler(enabled=amp == torch.float16)
+    autocast = lambda: torch.autocast("cuda", dtype=amp, enabled=amp is not None)
 
     step, best = 0, -1.0
     if resume:
         state = torch.load(resume / "trainer_state.pt", weights_only=False)
         opt.load_state_dict(state["opt"])
         sched.load_state_dict(state["sched"])
+        if "scaler" in state:
+            scaler.load_state_dict(state["scaler"])
         step, best = state["step"], state["best"]
         logger.info(f"resumed from {resume} at step {step}")
 
@@ -176,14 +190,17 @@ def main(config_path: str) -> None:
         order = order[(step % steps_per_epoch) * bs * ga: steps_per_epoch * bs * ga]
         loader = DataLoader(Subset(train, order), bs, collate_fn=collate, num_workers=t.get("num_workers", 2))
         for i, batch in enumerate(loader):
-            loss, logs = reward_loss(model, batch, **cfg["loss"])
-            (loss / ga).backward()
+            with autocast():
+                loss, logs = reward_loss(model, batch, **cfg["loss"])
+            scaler.scale(loss / ga).backward()
             for k, v in (logs | {"loss": loss.item()}).items():
                 running[k] = running.get(k, 0.0) + v / ga
             if (i + 1) % ga:
                 continue
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(params, t.get("max_grad_norm", 1.0))
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
             sched.step()
             opt.zero_grad(set_to_none=True)
             step += 1
@@ -195,17 +212,22 @@ def main(config_path: str) -> None:
                 mem = torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else 0
                 logger.info(f"step {step}/{total} lr {sched.get_last_lr()[0]:.2e} mem {mem:.2f}GB "
                             + " ".join(f"{k} {v:.4f}" for k, v in avg.items()))
+                if use_wandb:
+                    wandb.log({f"train/{k}": v for k, v in avg.items()} | {"train/lr": sched.get_last_lr()[0]}, step=step)
                 running, n_logged = {}, 0
             if step % t["eval_every"] == 0 or step == total:
-                metrics = evaluate(model, val_loader)
+                with autocast():
+                    metrics = evaluate(model, val_loader)
                 score = (metrics["acc_en"] + metrics["acc_ar"]) / 2
                 logger.info(f"eval step {step}: " + " ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
+                if use_wandb:
+                    wandb.log({f"val/{k}": v for k, v in metrics.items()} | {"val/mean_acc": score}, step=step)
                 if score > best:
                     best = score
                     model.save_pretrained(str(out / "best"))
                     logger.info(f"saved best (mean acc {best:.4f}) to {out / 'best'}")
             if step % t["save_every"] == 0 or step == total:
-                save_checkpoint(model, opt, sched, step, best, out, t.get("save_total_limit", 2))
+                save_checkpoint(model, opt, sched, scaler, step, best, out, t.get("save_total_limit", 2))
             if step >= total:
                 break
         if step >= total:
@@ -216,6 +238,8 @@ def main(config_path: str) -> None:
     tok.save_pretrained(out / "final")
     shutil.copy(config_path, out / "config.yaml")
     logger.info(f"done, best mean acc {best:.4f}, saved to {out}")
+    if use_wandb:
+        wandb.finish()
 
 
 if __name__ == "__main__":
