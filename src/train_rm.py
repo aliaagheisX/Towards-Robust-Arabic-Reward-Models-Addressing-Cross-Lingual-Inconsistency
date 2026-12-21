@@ -2,7 +2,8 @@
 # the repo ... and yes start two expirements" (Kaggle T4 GPUs have no fast bfloat16)
 # wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
 # hub_repo (checkpoint upload) added by Claude Opus 5.5. User prompt: "I added HF_TOKEN on kaggle"
-# train.sort_within_step added by Claude Opus 5.5. User prompt: "Can't we sort training samples before?" ... "Yes add it"
+# train.group_by_length (HF-style) and fp32 trainable params on an fp16 base added by Claude Opus 5.5. User prompt:
+# "Can we turn off grad checkpoint and increase batch size ..." ... "Okay let's do plan"
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
@@ -13,6 +14,7 @@ One loss covers B0 / B2 / B3:
 """
 
 import sys
+import json
 import math
 import yaml
 import random
@@ -48,6 +50,9 @@ def build_model(cfg: dict, resume: Path | None = None):
         model = get_peft_model(model, LoraConfig(  # task_type SEQ_CLS keeps the "score" head trainable (modules_to_save)
             task_type="SEQ_CLS", r=lora["r"], lora_alpha=lora["alpha"], lora_dropout=lora["dropout"],
             target_modules=lora["target_modules"]))
+    for p in model.parameters():  # LoRA + score head train in fp32 even on an fp16 base (the GradScaler needs fp32 grads)
+        if p.requires_grad:
+            p.data = p.data.float()
     model.print_trainable_parameters()
     return model, tok
 
@@ -110,10 +115,28 @@ def evaluate(model, loader) -> dict:
             "flip": ((en > 0) != (ar > 0)).float().mean().item()}
 
 
-def pair_length(record: dict, langs: list[str]) -> int:
-    """Characters of prompt + longer response in the longest used language: a cheap proxy for the padded length."""
-    side = lambda p: sum(len(m["content"]) for m in p["prompt"]) + max(len(p["chosen"]), len(p["rejected"]))
-    return max(side(record[lang]) for lang in langs)
+def compute_pair_lengths(tok, ds, langs: list[str]) -> list[int]:
+    """Tokens of each pair's longer side (prompt + response, no chat template) in its longest used language."""
+    records = [ds[i] for i in range(len(ds))]
+    lengths = [0] * len(records)
+    for lang in langs:
+        for key in ("chosen", "rejected"):
+            texts = [" ".join(m["content"] for m in r[lang]["prompt"]) + r[lang][key] for r in records]
+            for i, ids in enumerate(tok(texts, add_special_tokens=False)["input_ids"]):
+                lengths[i] = max(lengths[i], len(ids))
+    return lengths
+
+
+def group_by_length(order: list[int], lengths: list[int], step_size: int, n_steps: int, seed: int) -> list[int]:
+    """HF-style: sort each run of n_steps * step_size shuffled pairs by length, cut it into optimizer steps and
+    shuffle the steps. Micro-batches hold similar lengths (less padding) and there is no short-to-long trend."""
+    rng, out = random.Random(seed), []
+    for start in range(0, len(order), step_size * n_steps):
+        chunk = sorted(order[start:start + step_size * n_steps], key=lengths.__getitem__)
+        steps = [chunk[i:i + step_size] for i in range(0, len(chunk), step_size)]
+        rng.shuffle(steps)
+        out += [i for st in steps for i in st]
+    return out
 
 
 def load_split(cfg: dict, names: list[str], split: str, max_samples: int | None):
@@ -198,10 +221,13 @@ def main(config_path: str) -> None:
         step, best = state["step"], state["best"]
         logger.info(f"resumed from {resume} at step {step}")
 
-    # sort_within_step: sort each step's bs*ga pairs by length before splitting them into micro-batches.
-    # Same pairs per step, so the same gradient; only padding (and so time) goes down.
+    # group_by_length: n optimizer steps per length-sorted group (null disables); pointless at batch_size 1
     langs = ["en"] if (cfg["loss"]["w_ar"] == 0 and cfg["loss"]["lam"] == 0) else ["en", "ar"]
-    lengths = [pair_length(train[i], langs) for i in range(len(train))] if t.get("sort_within_step", True) else None
+    lengths = None
+    if t.get("group_by_length") and bs > 1:  # cached in output_dir: computing takes a few minutes
+        cache = out / "pair_lengths.json"
+        lengths = json.loads(cache.read_text()) if cache.exists() else compute_pair_lengths(tok, train, langs)
+        cache.write_text(json.dumps(lengths))
 
     running, n_logged = {}, 0
     pbar = tqdm(total=total, initial=step, desc=cfg["run_name"])
@@ -209,9 +235,10 @@ def main(config_path: str) -> None:
     for epoch in range(step // steps_per_epoch, t["epochs"]):
         # fixed order per epoch, so a resumed run skips exactly the pairs already seen
         order = torch.randperm(len(train), generator=torch.Generator().manual_seed(cfg["seed"] + epoch)).tolist()
-        order = order[(step % steps_per_epoch) * bs * ga: steps_per_epoch * bs * ga]
+        order = order[:steps_per_epoch * bs * ga]
         if lengths:
-            order = [i for s in range(0, len(order), bs * ga) for i in sorted(order[s:s + bs * ga], key=lengths.__getitem__)]
+            order = group_by_length(order, lengths, bs * ga, t["group_by_length"], cfg["seed"] + epoch)
+        order = order[(step % steps_per_epoch) * bs * ga:]
         loader = DataLoader(Subset(train, order), bs, collate_fn=collate, num_workers=t.get("num_workers", 2))
         for i, batch in enumerate(loader):
             with autocast():

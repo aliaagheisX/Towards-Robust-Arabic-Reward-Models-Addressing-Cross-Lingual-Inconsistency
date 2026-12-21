@@ -7,9 +7,9 @@ wandb_project: arabic-reward-model   # null disables wandb
 hub_repo: aliaagheis/arabic-reward-model   # private HF repo for checkpoints (needs HF_TOKEN); null disables
 model:
   path: Qwen/Qwen3-0.6B        # HF id or local path (needs transformers >= 4.51)
-  dtype: float32              # fp32 weights + fp16 autocast (train.amp): T4 has no fast bfloat16
-  gradient_checkpointing: true
-  lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj]}
+  dtype: float16              # fp16 base weights; LoRA + score head are kept fp32; fp16 autocast (T4: no fast bf16)
+  gradient_checkpointing: false  # ~30% faster; fits only with small batch_size (see train.batch_size)
+  lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]}
 data:
   root: data
   train: [ultrafeedback_arabic, cultural_alignment]   # parallel mode
@@ -27,15 +27,15 @@ loss:
 train:
   epochs: 1
   max_steps: null            # optional cap on optimizer steps
-  batch_size: 8              # pairs per forward (x2 langs x2 responses = 32 sequences)
-  eval_batch_size: 4
-  grad_accum: 4              # 32 pairs per optimizer step
+  batch_size: 1              # pairs per forward (x2 langs x2 responses = 4 sequences): the most that fits without checkpointing
+  eval_batch_size: 8
+  grad_accum: 32             # 32 pairs per optimizer step
   lr: 2.0e-4
   weight_decay: 0.0
   warmup_ratio: 0.03
   max_grad_norm: 1.0
   amp: float16               # null, float16 (with GradScaler) or bfloat16
-  sort_within_step: true     # sort each step's pairs by length before micro-batching: same gradient, less padding
+  group_by_length: 50        # optimizer steps per length-sorted group (HF-style, less padding); null disables
   log_every: 10
   eval_every: 250
   save_every: 250            # LoRA-only HF checkpoint (adapter + score head + optimizer state)
