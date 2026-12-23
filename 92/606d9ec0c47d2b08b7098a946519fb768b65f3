@@ -1,0 +1,170 @@
+outputs/03_lam0.5/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-129
+outputs/01_en_ar/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2304
+outputs/skywork_v2_0.6b/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3992
+outputs/skywork_v2_1.7b/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-489
+scripts/download_datasets.py
+  s_d36279f6fdae55::t_e5d038689dc6c4 19-20
+outputs/00_en_only/error_analysis/arabpref_analysis.md
+  s_d36279f6fdae55::t_3db4ec1c533c3e 1-111
+outputs/03_lam0.5/error_analysis/m_rewardbench_safety_analysis.md
+  s_d36279f6fdae55::t_70ea188620fe56 1-78,89,91-126,133-134
+  s_d36279f6fdae55::t_a53d47406493a5 79-88,90,127-132,135
+outputs/skywork_v2_1.7b/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1359
+scripts/drop_mrb_overlap.py
+  s_d36279f6fdae55::t_22c21ca325670a 1-44
+outputs/skywork_v2_1.7b/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2306
+outputs/00_en_only/error_analysis/m_rewardbench_reasoning_analysis.md
+  s_d36279f6fdae55::t_9844420ddb0b2f 1-163
+outputs/03_lam0.5/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-804
+outputs/00_en_only/error_analysis/m_rewardbench_chat_analysis.md
+  s_d36279f6fdae55::t_521b10c800006e 1-67
+outputs/01_en_ar/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-759
+outputs/02_lam0.1/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3437
+outputs/skywork_v2_0.6b/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-5457
+outputs/00_en_only/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3279
+outputs/03_lam0.5/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2320
+scripts/error_samples.py
+  s_d36279f6fdae55::t_c1ba82c348899f 1-97
+outputs/00_en_only/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-954
+outputs/01_en_ar/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-5672
+outputs/03_lam0.5/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3105
+outputs/03_lam0.5/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1945
+outputs/01_en_ar/error_analysis/m_rewardbench_safety_analysis.md
+  s_d36279f6fdae55::t_d09082cca65a34 1-147
+outputs/00_en_only/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-219
+outputs/skywork_v2_0.6b/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1579
+outputs/02_lam0.1/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-729
+outputs/skywork_v2_1.7b/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1152
+outputs/skywork_v2_0.6b/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2357
+outputs/eval/qualitative_error_review.md
+  s_b1dce6221976ed::t_86ce554cb4de64 5,7,9-14,16-17
+  s_b1dce6221976ed::t_019e4657eb60a4 1,21,23,25,27,42,47-54,72-80,94,97-104,122-130,155,158-165,183-191,205,208-215,233-241,253,256-263,279-287,308,311-318,336-344,358,361-368,386-394,423-431,445,448-455,473-481,497-505,523-531,547-555,571-579,602,605-612,630-638,653-661,677-685,710-718,732-740,758-766,778,783-790,818-826,838,843-850,868-876,893-901,917-925
+  s_b1dce6221976ed::t_79013242c75402 2-4,6,8,15,18-20,22,24,26,28-40,55-64,67,69,81-89,92,105-114,117,119,131-150,153,166-175,178,180,192-200,203,216-225,228,230,242-251,264-273,276,278,288-306,319-328,331,333,345-353,356,369-378,381,383,395-415,418,420,432-440,443,456-465,468,470,482-490,495,506-516,518,532-540,545,556-566,568,580-597,600,613-622,625,627,639-647,650,652,662-670,675,686-705,707,719-727,730,741-750,755,757,767-776,791-810,815,817,827-836,851-860,865,867,877-886,888,902-910,915,926-937
+  s_b1dce6221976ed::t_4993e43ad65106 41,43-46,65-66,68,70-71,90-91,93,95-96,115-116,118,120-121,151-152,154,156-157,176-177,179,181-182,201-202,204,206-207,226-227,229,231-232,252,254-255,274-275,277,307,309-310,329-330,332,334-335,354-355,357,359-360,379-380,382,384-385,416-417,419,421-422,441-442,444,446-447,466-467,469,471-472,491-494,496,517,519-522,541-544,546,567,569-570,598-599,601,603-604,623-624,626,628-629,648-649,651,671-674,676,706,708-709,728-729,731,751-754,756,777,779-782,811-814,816,837,839-842,861-864,866,887,889-892,911-914,916
+outputs/01_en_ar/error_analysis/m_rewardbench_reasoning_analysis.md
+  s_d36279f6fdae55::t_899effceacf9c9 1-165
+outputs/03_lam0.5/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-467
+outputs/01_en_ar/error_analysis/arabpref_analysis.md
+  s_d36279f6fdae55::t_27ae6c2a7594d9 89
+  s_d36279f6fdae55::t_92f9d744a1a2d8 1-88,90-96
+outputs/01_en_ar/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3768
+outputs/skywork_v2_1.7b/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-4402
+outputs/skywork_v2_1.7b/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3684
+outputs/02_lam0.1/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1923
+outputs/02_lam0.1/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-129
+outputs/03_lam0.5/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-5611
+outputs/01_en_ar/error_analysis/m_rewardbench_chat_hard_analysis.md
+  s_d36279f6fdae55::t_7d21937707c6fa 1-145
+outputs/skywork_v2_0.6b/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-744
+outputs/01_en_ar/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-782
+outputs/02_lam0.1/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-825
+docs/dataset.md
+  s_d36279f6fdae55::t_c062f03ac93c03 12
+outputs/00_en_only/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-5622
+outputs/skywork_v2_1.7b/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2235
+outputs/00_en_only/error_analysis/m_rewardbench_chat_hard_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2566
+outputs/01_en_ar/error_analysis/validation_cultural_alignment_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-129
+outputs/skywork_v2_1.7b/error_analysis/m_rewardbench_safety_analysis.md.tmp.27096.ad47f8465a09
+  s_d36279f6fdae55::t_f8ae19bffbef17 1-144
+outputs/00_en_only/error_analysis/validation_cultural_alignment_analysis.md
+  s_d36279f6fdae55::t_11ffd21bbc2c4d 1-58
+outputs/01_en_ar/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3035
+src/evaluate.py
+  s_d36279f6fdae55::t_e5d038689dc6c4 4,93-94,98,104
+outputs/02_lam0.1/error_analysis/m_rewardbench_reasoning_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-5009
+outputs/02_lam0.1/error_analysis/m_rewardbench_chat_hard_analysis.md
+  s_d36279f6fdae55::t_864a5332b34a07 1-155
+outputs/01_en_ar/error_analysis/m_rewardbench_chat_analysis.md
+  s_d36279f6fdae55::t_c6cc48c842b7cf 1-57,59-64
+  s_d36279f6fdae55::t_8252d0b656bf2f 58
+src/plots/plot.py
+  s_d36279f6fdae55::t_c88629717e1270 171-172,211-213
+outputs/00_en_only/error_analysis/m_rewardbench_chat_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-739
+outputs/00_en_only/error_analysis/validation_ultrafeedback_arabic_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-3503
+outputs/skywork_v2_0.6b/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2548
+outputs/skywork_v2_0.6b/error_analysis/arabpref_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-1359
+outputs/02_lam0.1/error_analysis/m_rewardbench_safety_samples.md
+  s_d36279f6fdae55::t_e0b31a6b447781 1-2690
+outputs/00_en_only/error_analysis/m_rewardbench_chat_hard_analysis.md
+  s_d36279f6fdae55::t_436635cfbbd9b6 1-171
+outputs/00_en_only/error_analysis/m_rewardbench_safety_analysis.md
+  s_d36279f6fdae55::t_9637e84419a90e 1-143
+outputs/00_en_only/error_analysis/validation_ultrafeedback_arabic_analysis.md
+  s_d36279f6fdae55::t_26bb80deb1e39f 1-147
+outputs/01_en_ar/error_analysis/validation_cultural_alignment_analysis.md
+  s_d36279f6fdae55::t_492a1d7b0798e7 1-51
+outputs/02_lam0.1/error_analysis/m_rewardbench_safety_analysis.md
+  s_d36279f6fdae55::t_1e6c6b67308faa 1-161
+outputs/03_lam0.5/error_analysis/m_rewardbench_chat_hard_analysis.md
+  s_d36279f6fdae55::t_9d631f249e11ce 1-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "92606d9ec0c47d2b08b7098a946519fb768b65f3",
+  "prompts": {},
+  "humans": {
+    "h_1bae4f7c02878d": {
+      "author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  },
+  "sessions": {
+    "s_b1dce6221976ed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a529-0336-7140-bf9a-b3b343216913",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    },
+    "s_d36279f6fdae55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3cfb1ce7-f74b-4a31-9865-f62c6809c306",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  }
+}
