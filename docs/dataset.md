@@ -9,6 +9,7 @@ DPO-mix-7k-Arabic is dropped: about 20% of its rows are bad translations (transl
 We drop every pair whose English or Arabic prompt also appears in the ArabPref test set (22 pairs).
 Because the two come from the same source, ArabPref is reported as an **in-domain** test.
 M-RewardBench and MM-Eval share no source with the training data and are the **out-of-domain** tests.
+Exception: 25 M-RewardBench pairs (all Chat Hard, llmbar subsets) have a prompt that is also an UltraFeedback prompt; we drop them (2,869 → 2,844).
 
 **Cleaning `cultural_alignment`.** In about 7% of rows the Arabic "prompt" is an answer to the English question, not a translation of it.
 Rules, checked by hand on 50 length outliers plus random samples:

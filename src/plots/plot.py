@@ -168,7 +168,8 @@ def groups(cfg, d: dict) -> np.ndarray:
 def by_group(scores, models, cfg, out: Path, min_n: int = 100) -> None:
     """Dot plot: one row of panels per dataset, y = group (n pairs), x = metric, one marker per model."""
     rows = {}
-    for ds, d in cfg["datasets"].items():
+    for ds in scores[models[0]]:
+        d = cfg["datasets"][ds]
         try:
             labels = groups(cfg, d)
         except (OSError, json.JSONDecodeError) as e:
@@ -207,7 +208,9 @@ def by_group(scores, models, cfg, out: Path, min_n: int = 100) -> None:
 def main(config_path: str) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text())
     root = Path(cfg["output_dir"])
-    models, datasets = list(cfg["models"]), list(cfg["datasets"])
+    models = list(cfg["models"])
+    datasets = [ds for ds in cfg["datasets"] if all((root / "scores" / m / f"{ds}.npz").exists() for m in models)]
+    print(f"plotting {datasets}; not scored yet: {[ds for ds in cfg['datasets'] if ds not in datasets]}")
     scores = {m: {ds: dict(np.load(root / "scores" / m / f"{ds}.npz")) for ds in datasets} for m in models}
     stats = {ds: {m: metrics(scores[m][ds], np.arange(len(scores[m][ds]["en_chosen"]))) for m in models}
              for ds in datasets}

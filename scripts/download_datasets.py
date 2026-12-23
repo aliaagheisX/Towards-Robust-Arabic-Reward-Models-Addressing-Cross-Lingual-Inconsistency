@@ -16,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.datasets import ArabPrefDataset, CulturalAlignmentDataset, CulturalAlignmentFilter, MRewardBenchDataset, UltraFeedbackArabicDataset
 
-DATASETS = {cls.NAME: cls for cls in (ArabPrefDataset, MRewardBenchDataset, CulturalAlignmentDataset, UltraFeedbackArabicDataset)}
+# m_rewardbench last: it drops pairs whose prompt is in the training sets
+DATASETS = {cls.NAME: cls for cls in (ArabPrefDataset, CulturalAlignmentDataset, UltraFeedbackArabicDataset, MRewardBenchDataset)}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

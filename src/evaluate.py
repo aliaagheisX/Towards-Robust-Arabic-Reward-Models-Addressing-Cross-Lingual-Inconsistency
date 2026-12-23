@@ -1,6 +1,7 @@
 # Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "how to run eval it write command here in terminal dont run it
 # but add consistency check first in evaluation". Metrics from docs/aligned_plan.md (Order of work, step 1) and
 # docs/training_pseudocode.md section 5. metrics() and bootstrap() moved to src/metrics.py for src/plots/plot.py.
+# Stale-cache check added for "drop M-RewardBench samples from dataset and by hand now from scores".
 """
 Score trained checkpoints and off-the-shelf reward models on parallel EN-AR sets, then report consistency and accuracy.
 
@@ -89,16 +90,18 @@ def main(config_path: str) -> None:
     for name, recs in data.items():
         logger.info(f"{name}: {len(recs)} parallel pairs")
 
+    # a cache whose length differs from the data (e.g. pairs dropped since scoring) is stale and gets re-scored
+    cached = lambda f, ds: f.exists() and len(np.load(f)["en_chosen"]) == len(data[ds])
     scores = {}  # scores[model][dataset] = {"en_chosen": array, ...}
     for model_name, path in tqdm(cfg["models"].items(), desc="models"):
         files = {ds: out / "scores" / model_name / f"{ds}.npz" for ds in data}
-        if all(f.exists() for f in files.values()):
+        if all(cached(f, ds) for ds, f in files.items()):
             scores[model_name] = {ds: dict(np.load(f)) for ds, f in files.items()}
             continue
         model, tok = load_model(path, getattr(torch, cfg.get("dtype", "bfloat16")))
         scores[model_name] = {}
         for ds, recs in data.items():
-            if not files[ds].exists():
+            if not cached(files[ds], ds):
                 files[ds].parent.mkdir(parents=True, exist_ok=True)
                 np.savez(files[ds], **score(model, tok, recs, cfg["max_len"], cfg["batch_size"], f"{model_name}/{ds}"))
             scores[model_name][ds] = dict(np.load(files[ds]))
