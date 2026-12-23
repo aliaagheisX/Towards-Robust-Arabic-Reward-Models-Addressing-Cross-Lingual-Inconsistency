@@ -1,0 +1,29 @@
+# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "how to run eval it write command here in terminal dont run it
+# but add consistency check first in evaluation"
+# val_ultrafeedback / val_cultural added for "it will be easier to break validation set in report like this validaiton
+# on ultra and on culture"
+# Run: python -m src.evaluate experiments/eval/config.yaml
+data_root: data
+max_len: 1024            # same as training
+batch_size: 32           # sequences per forward; lower it on an OOM
+dtype: bfloat16
+bootstrap: 1000          # paired-bootstrap resamples for the 95% intervals
+seed: 0
+output_dir: outputs/eval
+datasets:                # val first: its numbers must match MLflow val/* (sanity check of the eval itself)
+  validation: {names: [ultrafeedback_arabic, cultural_alignment], split: validation, max_samples: 1000, seed: 0}
+  val_ultrafeedback: {names: [ultrafeedback_arabic], split: validation}  # full split, general tasks (report)
+  val_cultural: {names: [cultural_alignment], split: validation}         # full split, cultural (report)
+  arabpref: {names: [arabpref], split: test}           # in-domain test
+  m_rewardbench: {names: [m_rewardbench], split: test} # out-of-domain test
+models:                  # LoRA checkpoint folder from train_rm_server, or an HF reward model id (Path A)
+  00_en_only: outputs/00_train_reward_bradley_en_only_h200/final
+  01_en_ar: outputs/01_train_reward_bradley_en_ar_h200/final
+  02_lam0.1: outputs/02_train_reward_bradley_consistency_lambda_0.1_h200/final
+  03_lam0.5: outputs/03_train_reward_bradley_consistency_lambda_0.5_h200/final
+  skywork_v2_0.6b: Skywork/Skywork-Reward-V2-Qwen3-0.6B
+  skywork_v2_1.7b: Skywork/Skywork-Reward-V2-Qwen3-1.7B
+compare:                 # [a, b] -> metrics(a) - metrics(b) with a paired-bootstrap interval
+  - [01_en_ar, 00_en_only]
+  - [02_lam0.1, 01_en_ar]
+  - [03_lam0.5, 01_en_ar]
