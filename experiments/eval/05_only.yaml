@@ -1,0 +1,18 @@
+# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can I run evals on model of expr05 on remaining of mgi
+# and how to write command to run this model alone?"
+# Run: python -m src.evaluate experiments/eval/05_only.yaml
+data_root: data
+max_len: 1024
+batch_size: 8            # small, shares the MIG slice with a running training job
+dtype: bfloat16
+bootstrap: 1000
+seed: 0
+output_dir: outputs/eval_05
+datasets:
+  validation: {names: [ultrafeedback_arabic, cultural_alignment], split: validation, max_samples: 1000, seed: 0}
+  val_ultrafeedback: {names: [ultrafeedback_arabic], split: validation}
+  val_cultural: {names: [cultural_alignment], split: validation}
+  arabpref: {names: [arabpref], split: test}
+  m_rewardbench: {names: [m_rewardbench], split: test}
+models:
+  05_length_balanced: outputs/05_length_balanced_h200/final

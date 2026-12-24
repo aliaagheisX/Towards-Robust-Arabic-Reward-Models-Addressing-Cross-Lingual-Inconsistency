@@ -2,6 +2,7 @@
 # but add consistency check first in evaluation". Metrics from docs/aligned_plan.md (Order of work, step 1) and
 # docs/training_pseudocode.md section 5. metrics() and bootstrap() moved to src/metrics.py for src/plots/plot.py.
 # Stale-cache check added for "drop M-RewardBench samples from dataset and by hand now from scores".
+# Missing-checkpoint error added after a traceback: a missing local folder was being looked up as a hub id.
 """
 Score trained checkpoints and off-the-shelf reward models on parallel EN-AR sets, then report consistency and accuracy.
 
@@ -38,6 +39,8 @@ DATASETS = TRAIN_DATASETS | {cls.NAME: cls for cls in (ArabPrefDataset, MRewardB
 def load_model(path: str, dtype):
     """A LoRA checkpoint folder from train_rm_server (adapter + score head), or an HF reward model id."""
     adapter = Path(path) / "adapter_config.json"
+    if not Path(path).exists() and path.count("/") != 1:  # not a local folder and not an "org/name" hub id
+        raise FileNotFoundError(f"checkpoint folder {path} not found (training not finished, or not copied here?)")
     base = json.loads(adapter.read_text())["base_model_name_or_path"] if adapter.exists() else path
     tok = AutoTokenizer.from_pretrained(base)
     model = AutoModelForSequenceClassification.from_pretrained(base, num_labels=1, torch_dtype=dtype)

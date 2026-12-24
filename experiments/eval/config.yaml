@@ -21,9 +21,15 @@ models:                  # LoRA checkpoint folder from train_rm_server, or an HF
   01_en_ar: outputs/01_train_reward_bradley_en_ar_h200/final
   02_lam0.1: outputs/02_train_reward_bradley_consistency_lambda_0.1_h200/final
   03_lam0.5: outputs/03_train_reward_bradley_consistency_lambda_0.5_h200/final
+  04_detach_en: outputs/04_train_reward_bradley_consistency_lambda_0.1_detach_en_h200/final
+  05_length_balanced: outputs/05_length_balanced_h200/final
+  06_selective_correction: outputs/06_selective_correction_h200/final
   skywork_v2_0.6b: Skywork/Skywork-Reward-V2-Qwen3-0.6B
   skywork_v2_1.7b: Skywork/Skywork-Reward-V2-Qwen3-1.7B
 compare:                 # [a, b] -> metrics(a) - metrics(b) with a paired-bootstrap interval
   - [01_en_ar, 00_en_only]
   - [02_lam0.1, 01_en_ar]
   - [03_lam0.5, 01_en_ar]
+  - [04_detach_en, 02_lam0.1]    # same lambda, only detach_en differs
+  - [05_length_balanced, 01_en_ar]
+  - [06_selective_correction, 01_en_ar]
