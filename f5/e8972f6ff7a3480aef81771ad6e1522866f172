@@ -1,0 +1,53 @@
+experiments/eval/config.yaml
+  s_29c55732509b83::t_2706a2f8f383c4 29-46
+docs/paper/egpaper_final.tex
+  s_f29c0b719c61c0::t_20eb82897e294b 115-118,141-146,148-162
+  s_f29c0b719c61c0::t_7d994e9c93eb30 119
+  s_f29c0b719c61c0::t_6b642c21acb4d1 79-80
+  s_f29c0b719c61c0::t_23abfe69e4468c 147
+  s_f29c0b719c61c0::t_5f8f6a203571de 81
+  s_29c55732509b83::t_dadd730877e17f 126,138,140,203-205,231-233,240-248,261-263,265,267-269,273,275-276,280,282-284,287,289-291,294,296-297,301,303-304
+docs/methodology_writing_guide.md
+  s_f29c0b719c61c0::t_ad66dea9eb9676 129-130
+  s_f29c0b719c61c0::t_fe5d917f248044 1-128,131-201
+src/plots/plot.py
+  s_29c55732509b83::t_b7f65fa8d823a7 80-81,85-92,94-97,99-106,110
+  s_29c55732509b83::t_2706a2f8f383c4 9-13,27-28,41-44,47-79,82-84,93,98,123,126,128,135,139-142,146-148,150-151,153-154,156-157,159-163,182,188-189,250-294,296,310-313,315,317-335,351-365
+  s_29c55732509b83::t_cf88ed7c3e36ff 107-109
+src/plots/plot_style.py
+  s_29c55732509b83::t_0269db89cd6025 3,11-18
+  s_29c55732509b83::t_1fb636783aeee9 19-25
+  s_29c55732509b83::t_4f88f980fdc3a1 4
+texput.log
+  s_29c55732509b83::t_c9deadbbb9a391 1
+  s_29c55732509b83::t_95b0df36938dfb 2-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f5e8972f6ff7a3480aef81771ad6e1522866f172",
+  "prompts": {},
+  "humans": {
+    "h_1bae4f7c02878d": {
+      "author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  },
+  "sessions": {
+    "s_29c55732509b83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "def59fae-ade3-475e-8482-ab56c4ea6c94",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    },
+    "s_f29c0b719c61c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "812d7ea3-23f1-4b4d-8607-68c7679016d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  }
+}
