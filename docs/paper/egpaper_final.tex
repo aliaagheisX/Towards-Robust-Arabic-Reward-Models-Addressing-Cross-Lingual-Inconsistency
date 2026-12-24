@@ -64,7 +64,7 @@ Multilingual reward models are used for both English and Arabic~\cite{gureja2024
 \node[box, black!60, fill=white, text=black, minimum height=1.47cm] (rm) at (3.05,-1.125) {Reward\\model};
 \node[box, greenedge, fill=greenfill, text=black] (a) at (4.85,-0.7) {prefers $A$};
 \node[box, rededge, fill=redfill, text=black] (b) at (4.85,-1.55) {prefers $B$};
-\node[align=center] (f) at (7.05,-1.125) {\textbf{Flip}\\public models:\\11--26\% of pairs};
+\node[align=center] (f) at (7.05,-1.125) {\textbf{Flip Rate}};
 \draw[->] (en.east) -- (en.east -| rm.west);
 \draw[->] (ar.east) -- (ar.east -| rm.west);
 \draw[->] (a.west -| rm.east) -- (a.west);
@@ -73,7 +73,7 @@ Multilingual reward models are used for both English and Arabic~\cite{gureja2024
 \draw[->, black!60] ([xshift=0.15cm]a.east |- f.west) -- (f.west);
 \draw[black!30] (0,-2.2) -- (8.2,-2.2);
 
-\node[right] at (0,-2.5) {\textbf{What we train} (Qwen3-0.6B, M-RewardBench)};
+\node[right] at (0,-2.5) {\textbf{Qwen3-0.6B tested on M-RewardBench}};
 \fill[bluefill] (1.0,-6.2) -- (1.0,-3.419) -- (3.15,-3.408) -- (5.3,-3.513) -- (7.45,-3.607) -- (7.45,-6.2) -- cycle;
 \fill[orangefill] (1.0,-6.2) -- (1.0,-5.592) -- (3.15,-5.654) -- (5.3,-5.798) -- (7.45,-5.884) -- (7.45,-6.2) -- cycle;
 \fill[pattern=north east lines, pattern color=orangeedge!70] (1.0,-6.2) -- (1.0,-5.592) -- (3.15,-5.654) -- (5.3,-5.798) -- (7.45,-5.884) -- (7.45,-6.2) -- cycle;
