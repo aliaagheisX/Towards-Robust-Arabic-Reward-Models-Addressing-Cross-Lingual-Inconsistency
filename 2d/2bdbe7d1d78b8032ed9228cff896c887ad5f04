@@ -1,0 +1,27 @@
+docs/paper/egpaper_final.tex
+  s_f29c0b719c61c0::t_63749a3042257a 55-59,63,70
+  s_f29c0b719c61c0::t_7ff43d4974ab8b 62
+  s_f29c0b719c61c0::t_476f6d8510d494 61,64-69
+  h_1bae4f7c02878d 60,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2d2bdbe7d1d78b8032ed9228cff896c887ad5f04",
+  "prompts": {},
+  "humans": {
+    "h_1bae4f7c02878d": {
+      "author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  },
+  "sessions": {
+    "s_f29c0b719c61c0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "812d7ea3-23f1-4b4d-8607-68c7679016d9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  }
+}
