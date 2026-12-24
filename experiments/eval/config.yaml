@@ -26,6 +26,24 @@ models:                  # LoRA checkpoint folder from train_rm_server, or an HF
   06_selective_correction: outputs/06_selective_correction_h200/final
   skywork_v2_0.6b: Skywork/Skywork-Reward-V2-Qwen3-0.6B
   skywork_v2_1.7b: Skywork/Skywork-Reward-V2-Qwen3-1.7B
+plot:                    # src/plots/plot.py (paper figures)
+  datasets: [val_ultrafeedback, val_cultural, arabpref, m_rewardbench]  # "validation" is their union: left out
+  groups: [m_rewardbench]                    # groups.pdf: per category (the other sets are near 100% everywhere)
+  tradeoff: [m_rewardbench]                 # out-of-domain: where the losses differ
+  tradeoff_exclude: [skywork_v2_0.6b, skywork_v2_1.7b]  # 92% EN accuracy squeezes our runs into one band
+  reference: 01_en_ar                       # shaded quadrants in tradeoff.pdf, differences in groups.pdf
+  curve: [01_en_ar, 02_lam0.1, 03_lam0.5]    # joined by a line in tradeoff.pdf (lambda = 0, 0.1, 0.5)
+  titles: {val_ultrafeedback: Val UltraFeedback, val_cultural: Val cultural, arabpref: ArabPref, m_rewardbench: M-RewardBench}
+  names:                 # same names as the paper tables
+    00_en_only: BT EN only
+    01_en_ar: BT EN+AR
+    02_lam0.1: Matching $\lambda$=0.1
+    03_lam0.5: Matching $\lambda$=0.5
+    04_detach_en: Detached $\lambda$=0.1
+    05_length_balanced: Length balancing
+    06_selective_correction: Selective correction
+    skywork_v2_0.6b: Skywork-V2 0.6B
+    skywork_v2_1.7b: Skywork-V2 1.7B
 compare:                 # [a, b] -> metrics(a) - metrics(b) with a paired-bootstrap interval
   - [01_en_ar, 00_en_only]
   - [02_lam0.1, 01_en_ar]

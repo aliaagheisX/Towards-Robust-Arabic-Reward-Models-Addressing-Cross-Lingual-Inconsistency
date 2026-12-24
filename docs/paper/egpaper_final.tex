@@ -76,6 +76,9 @@ Our work builds on two studies. Zhou \etal~\cite{zhou2026lower} show that evalua
 %----------------------------------------------------------------
 \section{Methodology}
 \label{sec:method}
+% Intro paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "you still didn't add any intro paragraph under
+% methadology direct it need to be defined"
+We study whether a reward model prefers the same response to a prompt in English and in its Arabic translation. Each example is a parallel pair $\{(x, y_c, y_r)_{en}, (x, y_c, y_r)_{ar}\}$ of a prompt $x$, a chosen response $y_c$ and a rejected response $y_r$, where the Arabic tuple translates the English one; we write $x_\ell, y_{c,\ell}, y_{r,\ell}$ for the elements in language $\ell \in \{en, ar\}$. A reward model $r$ gives a scalar score to a prompt--response pair, and the margin $m_\ell = r(x_\ell, y_{c,\ell}) - r(x_\ell, y_{r,\ell})$ is positive when it prefers the chosen response. A pair \emph{flips} when $m_{en}$ and $m_{ar}$ have different signs. Our goal is to lower the flip rate without lowering accuracy in either language. Sec.~\ref{sec:datasets} describes the data, Sec.~\ref{sec:objectives} the training objectives, and Sec.~\ref{sec:metrics} the evaluation metrics.
 
 \subsection{Datasets}
 \label{sec:datasets}
@@ -109,23 +112,18 @@ M-RewardBench & test (out-of-domain) & 2,844 \\
 \item \textbf{M-RewardBench}~\cite{gureja2024mrewardbench}: translates RewardBench~\cite{lambert2024rewardbench}; we join it with the English original and drop prompts shared with UltraFeedback.
 \end{itemize}
  
-\subsection{Evaluation Metrics}
-
-
-\section{Experimental Setup}
-\label{sec:expSetup}
-% Training paragraph, [TODO] rows and bold best by Claude Opus 5.5 (claude-opus-5-5). User prompt: "bold the best
-% results to make it look clear add also small paragraph on experiment like we fine-tune qwen with loss equation $$
-% write it write three and add [TODO] for the currently running"
-
-We fine-tune Qwen3-0.6B~\cite{yang2025qwen3} with LoRA~\cite{hu2021lora} and a scalar score head on parallel English--Arabic pairs. For a prompt $x$ with chosen $y_c$ and rejected $y_r$ in language $\ell \in \{en, ar\}$, the margin is $m_\ell = r(x_\ell, y_{c,\ell}) - r(x_\ell, y_{r,\ell})$ and the Bradley--Terry loss~\cite{bradley1952rank} is $\mathrm{BT}_\ell = -\mathbb{E}[\log\sigma(m_\ell)]$. We train three objectives.
+\subsection{Training Objectives}
+\label{sec:objectives}
+% Moved here from Experimental Setup by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I feel like we need to move
+% description of problem from experimental setup like what are margin matching etc... to methadaology description move it"
+We fine-tune Qwen3-0.6B~\cite{yang2025qwen3} with LoRA~\cite{hu2021lora} and a scalar score head on parallel English--Arabic pairs. The Bradley--Terry loss~\cite{bradley1952rank} on language $\ell$ is $\mathrm{BT}_\ell = -\mathbb{E}[\log\sigma(m_\ell)]$. We train three objectives.
 
 \textbf{Margin matching}:
 \begin{equation}
 \label{eq:match}
 \mathcal{L} = w_{en}\mathrm{BT}_{en} + w_{ar}\mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[(\bar m_{en} - \bar m_{ar})^2\big],
 \end{equation}
-where $\bar m$ clips the margin to $[-10, 10]$.
+where $\bar m$ clips the margin to $[-10, 10]$. In the \emph{detached} variant, $\bar m_{en}$ is a fixed target (no gradient), so only the Arabic margin moves toward it.
 
 \textbf{Length balancing}:
 \begin{equation}
@@ -137,9 +135,31 @@ where $\omega_\ell$ gives the short, similar and long groups (chosen/rejected le
 \textbf{Selective correction}:
 \begin{equation}
 \label{eq:sel}
-\mathcal{L} = \mathrm{BT}_{en} + \mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[f\,\sigma(-m_{w})\big],
+\mathcal{L} = \mathrm{BT}_{en} + \mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[\mathbb{1}_{\text{flip}}\,\sigma(-m_{\text{wrong}})\big],
 \end{equation}
-where $f = \mathbb{1}[\mathrm{sign}(m_{en}) \neq \mathrm{sign}(m_{ar})]$ marks a flipped pair, $m_w$ is its nonpositive margin and $\lambda = 1$.
+where $\mathbb{1}_{\text{flip}} = 1$ when the two languages prefer different responses, and $m_{\text{wrong}}$ is the margin of the language that prefers the rejected one. Only this margin is pushed up; the other language is left unchanged. We use $\lambda = 1$.
+
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+% Metrics paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add only evaluation metrics in latex main doc
+% egpaper make it smaller foreach and I want style of D, or C like we go to this hypotheis or why we tried this".
+% Definitions match src/metrics.py; bootstrap settings from experiments/eval/config.yaml.
+For each test pair we compute the margins $m_{en}$ and $m_{ar}$ (Sec.~\ref{sec:objectives}); a pair is \emph{right} in a language when its margin is positive.
+\begin{itemize}
+\item \textbf{Flip rate}, $\mathbb{E}\big[\mathbb{1}[m_{en}>0] \neq \mathbb{1}[m_{ar}>0]\big]$: our main question, whether the two languages prefer the same response. Translation errors set a floor on it.
+\item \textbf{Spearman} $\rho$ between EN and AR rewards of the same responses: checks whether consistency holds for the whole ranking, not only the sign of the margin.
+\item \textbf{Reward gap}, $\mathbb{E}[z(r_{ar}) - z(r_{en})]$, with rewards z-scored per model and dataset: tests whether one language gets a systematic offset.
+\item \textbf{Agreement}: the share of pairs right in both languages, in one, or in neither. A low flip rate can also come from pairs that become wrong in both, and this split shows it.
+\item \textbf{Accuracy} per language ($\mathrm{Acc}_{en}$, $\mathrm{Acc}_{ar}$): checks that consistency is not bought with worse preferences.
+\end{itemize}
+Intervals are 95\% from 1{,}000 paired bootstrap resamples of the test pairs; they cover test-set sampling only, not training seeds.
+
+
+\section{Experimental Setup}
+\label{sec:expSetup}
+% Training paragraph, [TODO] rows and bold best by Claude Opus 5.5 (claude-opus-5-5). User prompt: "bold the best
+% results to make it look clear add also small paragraph on experiment like we fine-tune qwen with loss equation $$
+% write it write three and add [TODO] for the currently running"
 
 \begin{table}[h]
 \centering
@@ -180,8 +200,9 @@ BT EN only & 1 & 0 & 0 & 4 & 1.79h \\
 BT EN+AR & 1 & 1 & 0 & 2 & 3.40h \\
 Matching $\lambda=0.1$ & 1 & 1 & 0.1 & 2 & 3.45h \\
 Matching $\lambda=0.5$ & 1 & 1 & 0.5 & 2 & 3.47h \\
-Length balancing & 1 & 1 & 0 & 2 & [TODO] \\
-Selective correction & 1 & 1 & 1 & 2 & [TODO] \\
+Detached $\lambda=0.1$ & 1 & 1 & 0.1 & 2 & 3.53h \\
+Length balancing & 1 & 1 & 0 & 2 & 3.38h \\
+Selective correction & 1 & 1 & 1 & 2 & 3.48h \\
 \hline
 \end{tabular*}
 \caption{Training runs. Loss: Eq.~\ref{eq:match}; length balancing adds Eq.~\ref{eq:len}; selective correction uses Eq.~\ref{eq:sel}.}
@@ -207,13 +228,23 @@ BT EN only & 76.8 & 71.2 & 19.8 & 98.9 & 96.0 & 3.4 & 98.6 & 97.1 & 3.2 & 71.3 &
 BT EN+AR & 77.2 & 73.8 & 13.7 & \textbf{99.0} & 97.7 & 1.8 & \textbf{99.1} & \textbf{98.4} & 2.0 & 71.6 & 66.1 & 14.0 \\
 Matching $\lambda=0.1$ & 76.8 & \textbf{74.3} & 9.6 & 98.2 & \textbf{97.9} & 0.9 & 99.0 & \textbf{98.4} & \textbf{1.5} & 68.9 & 66.0 & 10.3 \\
 Matching $\lambda=0.5$ & 74.9 & 73.0 & \textbf{7.4} & 98.2 & 97.7 & \textbf{0.7} & 98.7 & \textbf{98.4} & 1.6 & 66.5 & 64.3 & \textbf{8.1} \\
-Length balancing & \multicolumn{12}{c}{[TODO]} \\
-Selective correction & \multicolumn{12}{c}{[TODO]} \\
+Detached $\lambda=0.1$ & 77.0 & 73.9 & 12.8 & 98.3 & 97.7 & 1.1 & 98.9 & \textbf{98.4} & 1.7 & 70.7 & 66.5 & 11.7 \\
+Length balancing & 76.4 & 73.9 & 14.0 & \textbf{99.0} & 97.7 & 2.1 & 98.9 & 98.1 & 2.0 & 73.3 & 67.5 & 15.9 \\
+Selective correction & 77.1 & 73.9 & 12.6 & 98.9 & 97.3 & 2.1 & 98.9 & \textbf{98.4} & 1.9 & 70.8 & 66.3 & 13.8 \\
 \hline
 \end{tabular*}
 \caption{Accuracy and flip rate (\%) on English and Arabic sides of each pair. Flip: EN and AR preferences disagree (lower is better). Best per column in bold. Baselines: Skywork-Reward-V2~\cite{liu2025skyworkv2}.}
 \label{tab:results}
 \end{table*}
+
+% Statement captions by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can you look on plot it looks very bad on paper
+% improve it make it statemenful and easy to read". Numbers from outputs/eval/results.md.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{tradeoff.pdf}
+\caption[Flip rate against accuracy on M-RewardBench, our runs]{Flip rate against accuracy on M-RewardBench, our runs.\\ \textbf{Observation:} Margin matching trades English accuracy for consistency along one line: $\lambda=0.5$ cuts flip from 14.0\% to 8.1\% but costs 5.1 points of English accuracy. Detached $\lambda=0.1$ keeps most of the flip reduction (11.7\%) for 0.9 points. Only Detached and selective correction reach the green region, on Arabic only, by 0.2--0.4 points. Skywork-Reward-V2 is left out (EN accuracy 88--92\%; Table~\ref{tab:results}).}
+\label{fig:tradeoff}
+\end{figure*}
 
 
 \section{Conclusion}
@@ -227,74 +258,51 @@ Selective correction & \multicolumn{12}{c}{[TODO]} \\
 
 \section{Appendix}
 % Appendix figures by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add all plots in appendix for now add [TODO]
-% to some later". Plots from outputs/eval/plots (src/plots/plot.py); their labels still use run ids 00--03.
+% to some later". Plots from outputs/eval/plots (src/plots/plot.py).
+% Rewritten with statement captions, full-width figures and the stale 00--03 plots (consistency, rewards, scatter)
+% removed for "it looks very bad on paper improve it make it statemenful and easy to read".
 
-[TODO] Plots for length balancing and selective correction.
-
-[TODO] Regenerate plots with run names instead of run ids.
-
-\begin{figure*}[p]
+\begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.48\textwidth]{flip.pdf}\hfill
-\includegraphics[width=0.48\textwidth]{spearman.pdf}
-\caption{Left: flip rate per model. Right: Spearman correlation of EN vs AR rewards per model.}
+\includegraphics[width=\textwidth]{flip.pdf}\\[4pt]
+\includegraphics[width=\textwidth]{spearman.pdf}
+\caption[Flip rate (top) and Spearman correlation of EN and AR rewards (bottom), ranked per dataset]{Flip rate (top) and Spearman correlation of EN and AR rewards (bottom), ranked per dataset.\\ \textbf{Observation:} Training on Arabic pairs is the largest single gain in consistency (Val UltraFeedback flip 19.8\% $\rightarrow$ 13.7\%), and margin matching ranks first on every dataset. Skywork-Reward-V2 0.6B is last on every dataset.}
 \label{fig:flip}
 \end{figure*}
 
-\begin{figure*}[p]
+\begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.7\textwidth]{accuracy.pdf}
-\caption{EN and AR accuracy per model; the line length is the language gap.}
+\includegraphics[width=\textwidth]{accuracy.pdf}
+\caption[English and Arabic accuracy per model; the line length is the language gap]{English and Arabic accuracy per model; the line length is the language gap.\\ \textbf{Observation:} Our runs have a small gap: adding Arabic pairs shrinks it from 5.6 to 3.4 points on Val UltraFeedback. Skywork-Reward-V2 0.6B loses 11--14 points in Arabic on Val cultural, ArabPref and M-RewardBench.}
 \label{fig:accuracy}
 \end{figure*}
 
-\begin{figure*}[p]
+\begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.7\textwidth]{consistency.pdf}
-\caption{Flip rate, Spearman EN vs AR, and EN/AR accuracy per model and dataset.}
-\label{fig:consistency}
-\end{figure*}
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=0.8\textwidth]{agreement.pdf}
-\caption{Both right / only EN right / only AR right / both wrong per model.}
+\includegraphics[width=\textwidth]{agreement.pdf}
+\caption[Share of pairs right in both languages, in one, or in neither]{Share of pairs right in both languages, in one, or in neither.\\ \textbf{Observation:} Part of the consistency from margin matching comes from pairs that become wrong in both languages: on M-RewardBench, \emph{both wrong} grows from 24\% (BT EN+AR) to 31\% ($\lambda=0.5$) while \emph{both right} stays at 61--62\%.}
 \label{fig:agreement}
 \end{figure*}
 
-\begin{figure*}[p]
+\begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{margins.pdf}
-\caption{Margin $z(\text{chosen}) - z(\text{rejected})$, EN next to AR ($>0$: pair is right).}
+\includegraphics[width=\textwidth]{groups.pdf}
+\caption[Change against BT EN+AR per M-RewardBench category, in points]{Change against BT EN+AR per M-RewardBench category, in points.\\ \textbf{Observation:} The cost of margin matching is concentrated in Safety: $\lambda=0.5$ loses 10 points of English accuracy there, against at most 7 elsewhere. Length balancing is the only run that gains in both languages on Safety and Chat Hard (+3 to +4). Skywork gains 13--31 points of accuracy on the hard categories but mostly flips more.}
+\label{fig:groups}
+\end{figure*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{margins.pdf}
+\caption[Margin $z(\text{chosen}) - z(\text{rejected})$ per model, EN next to AR ($>0$: the pair is right)]{Margin $z(\text{chosen}) - z(\text{rejected})$ per model, EN next to AR ($>0$: the pair is right).\\ \textbf{Observation:} Without margin matching, Arabic margins are smaller than English ones on Val cultural and ArabPref; margin matching makes them equal. On M-RewardBench most margins are close to 0.}
 \label{fig:margins}
 \end{figure*}
 
-\begin{figure*}[p]
+\begin{figure*}[htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{gap.pdf}
-\caption{$z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward in both languages).}
+\includegraphics[width=\textwidth]{gap.pdf}
+\caption[Reward difference $z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward)]{Reward difference $z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward).\\ \textbf{Observation:} Without margin matching, the same response gets a higher reward in Arabic on the cultural sets; margin matching removes this offset, and the detached variant slightly reverses it.}
 \label{fig:gap}
-\end{figure*}
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=0.8\textwidth]{rewards.pdf}
-\caption{Z-scored rewards of chosen and rejected responses per model, EN and AR.}
-\label{fig:rewards}
-\end{figure*}
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=0.8\textwidth]{scatter.pdf}
-\caption{EN vs AR z-scored reward of each response; $\rho$: Spearman correlation.}
-\label{fig:scatter}
-\end{figure*}
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=0.8\textwidth]{groups.pdf}
-\caption{Flip, EN accuracy and AR accuracy per group: source dataset for validation, category for test sets.}
-\label{fig:groups}
 \end{figure*}
 
 
