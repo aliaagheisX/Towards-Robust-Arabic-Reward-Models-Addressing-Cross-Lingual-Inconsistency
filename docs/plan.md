@@ -1,6 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "write small document contain small plan or expiremental
-setup that will use to move on. You can recommend multiple paths" (project: robust Arabic reward models addressing
-cross-lingual inconsistency). Based on docs/references/README.md (papers found by a research subagent). -->
 # Robust Arabic Reward Models: Cross-Lingual Inconsistency — Plan
 
 ## Problem

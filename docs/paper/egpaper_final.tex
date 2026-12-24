@@ -250,6 +250,10 @@ Table~\ref{tab:results} gives accuracy and flip rate on all four sets, and Fig.~
 \item \textbf{Arabic pairs.} Adding Arabic pairs to the English-only baseline lowers flip on every set, most on Val UltraFeedback (19.8\% $\rightarrow$ 13.7\%), with no loss in English.
 \item \textbf{Margin matching.} It lowers flip further (M-RewardBench: 14.0\% $\rightarrow$ 8.1\% at $\lambda=0.5$) but costs 5.1 points of English accuracy. The detached variant reaches 11.7\% for 0.9 points.
 \item \textbf{Other objectives.} Length balancing and selective correction stay within 2 points of the bilingual baseline in flip; length balancing has our best M-RewardBench accuracy (73.3 EN, 67.5 AR).
+% Comparison with published results by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add the literature comparison
+% sentences". Arabic column of Table 10 in the M-RewardBench paper (docs/references/2024_m-rewardbench.pdf): Eurus RM 7B
+% 62.2, Tulu 2.5 13B RM 61.9, BTRM Qwen 2 7B 70.4; their score is a section-weighted average (RewardBench protocol).
+\item \textbf{Comparison with published results.} Gureja \etal~\cite{gureja2024mrewardbench} report Arabic accuracies on M-RewardBench of 61.9--62.2\% for 7B--13B classifier reward models and 70.4\% for a Bradley--Terry reward model on Qwen2-7B. Our runs reach 64.3--67.5\% (bilingual baseline: 66.1\%), between these models despite being more than ten times smaller. Their score averages over task categories while ours is computed over all pairs, and they report accuracy only, not cross-lingual consistency.
 \end{itemize}
 Table~\ref{tab:consistency} shows the same order in Spearman $\rho$. Margin matching also removes the reward gap on the cultural sets (bilingual baseline: $.29$ $\rightarrow$ $-.03$ on Val cultural), but raises the share of pairs wrong in both languages on M-RewardBench from 24.2\% to 30.6\% at $\lambda=0.5$. On the cultural sets all our models are near ceiling ($\geq$98\% English accuracy), so the differences there are small.
 

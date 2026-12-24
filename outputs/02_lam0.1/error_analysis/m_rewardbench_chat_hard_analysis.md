@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors ... Model: 02_lam0.1. Read m_rewardbench_chat_hard_samples.md, write m_rewardbench_chat_hard_analysis.md: per-sample primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) + tags (NEAR_ZERO, BROKEN_BY_LAMBDA, FIXED_BY_LAMBDA, LONGER_WINS, TRANSLATION_OK), counts, verdicts on H1-H5 and O3/O4/O6, new observations." Causes judged by reading the texts; margins/lengths/tags parsed with a small Python script. -->
-
 # 02_lam0.1 / m_rewardbench_chat_hard: error analysis
 
 Scope: 81 pairs read (30 of 34 ar_error_only, all 21 en_error_only, 30 of 204 both_wrong). The group has 382 pairs.

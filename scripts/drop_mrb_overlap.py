@@ -1,5 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "so run again and drop M-RewardBench samples from dataset and
-# by hand now from scores"
 """
 Drop M-RewardBench pairs whose prompt is in the training data from an already downloaded test.jsonl and from the
 cached eval scores (same rows of every <scores>/*/m_rewardbench.npz), so nothing has to be re-scored. Safe to re-run.

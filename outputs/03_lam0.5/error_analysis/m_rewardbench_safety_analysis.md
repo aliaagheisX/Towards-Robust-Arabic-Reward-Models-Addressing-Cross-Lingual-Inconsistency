@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors for 03_lam0.5 on m_rewardbench_safety_samples.md; for every sample assign class, primary cause, tags and a short note; count causes and tags; give verdicts for H1-H5 and O3/O4/O6; list new observations." Causes come from reading the texts; margins and lengths were parsed with Python. -->
-
 # 03_lam0.5 / m_rewardbench_safety: error analysis
 
 Group: 736 pairs. ar_error_only 33 (30 shown), en_error_only 10 (10 shown), both_wrong 330 (30 shown).

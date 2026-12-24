@@ -1,7 +1,3 @@
-# Renames and utils.py by Claude Opus 5.5 (claude-opus-5-5). User prompt: "rename functions name _promelm _side move
-# _write to dataset/utils.py do it in all datasets ... make it like actions convert_row_to_* ... option A and rebane"
-# drop_training_overlap by Claude Opus 5.5 (claude-opus-5-5). User prompt: "drop M-RewardBench samples from dataset"
-# (pairs whose prompt is also in UltraFeedback, found by the overlap check)
 """M-RewardBench (Arabic) paired with the original English RewardBench.
 
 * Arabic: CohereLabsCommunity/multilingual-reward-bench, config arb_Arab

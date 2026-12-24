@@ -1,8 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "how to run eval it write command here in terminal dont run it
-# but add consistency check first in evaluation". Metrics from docs/aligned_plan.md (Order of work, step 1) and
-# docs/training_pseudocode.md section 5. metrics() and bootstrap() moved to src/metrics.py for src/plots/plot.py.
-# Stale-cache check added for "drop M-RewardBench samples from dataset and by hand now from scores".
-# Missing-checkpoint error added after a traceback: a missing local folder was being looked up as a hub id.
 """
 Score trained checkpoints and off-the-shelf reward models on parallel EN-AR sets, then report consistency and accuracy.
 

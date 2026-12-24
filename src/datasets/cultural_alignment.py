@@ -1,12 +1,3 @@
-# Renames and utils.py by Claude Opus 5.5 (claude-opus-5-5). User prompt: "rename functions name _promelm _side move
-# _write to dataset/utils.py do it in all datasets ... make it like actions convert_row_to_* ... option A and rebane"
-# CulturalAlignmentFilter split out by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add function for text filter
-# instead of making it inside CulturalAlignmentDataset ... make it another class under it ... (A) and rename files
-# so train_processed be train and train be raw_train"
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "so do 3 and add docs/dataset.md with very small
-# paragrpah on this ... and also run download of cultulral_alignment"
-# process() rewritten by Claude Opus 5.5 (claude-opus-5-5). User prompt: "in cultural join WTH is that code clean it
-# WTH is NamedTemporaryFile and why use it just drop it in data move imports to be global make the function smaller"
 """ArabPref training set: culture-aware preference pairs, parallel English / MSA Arabic. Training data.
 
 * Skywalker-Harrison-mbz/cultural_alignment_ar_en_dpo, split train (31,060 rows)

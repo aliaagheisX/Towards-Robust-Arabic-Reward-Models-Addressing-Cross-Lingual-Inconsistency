@@ -1,8 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "then recommend how to write methadology like techincal
-writing like recommend multiple styles and ways write it in md inside docs it should follow best practices and how to
-write techincal paper". Updated by Claude Opus 5.5, user prompt: "let's update it I like from Recommendation
-part I like D, C, A". Metric formulas copied from src/metrics.py; loss formulas from src/train_rm_server.py. -->
-
 # How to write the Methodology section
 
 The Methodology section has one job: **a reader could re-implement every number in the paper from this section and the

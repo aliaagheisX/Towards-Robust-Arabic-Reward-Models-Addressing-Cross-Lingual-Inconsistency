@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "review reward-model errors for 01_en_ar on m_rewardbench_chat_hard_samples.md; for every sample give primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags (NEAR_ZERO, BROKEN_BY_LAMBDA, FIXED_BY_LAMBDA, LONGER_WINS, TRANSLATION_OK); counts; verdicts on H1-H5 and O3/O4/O6; new observations." Margins and lengths were parsed with Python; causes were judged by reading the texts. -->
-
 # 01_en_ar / m_rewardbench_chat_hard: error analysis
 
 Group: 382 pairs. 01_en_ar: ar_error_only 43, en_error_only 23, both_wrong 192, both right 124, so EN acc 43.7% and AR acc 38.5%. This review covers the 83 shown samples (30 + 23 + 30).

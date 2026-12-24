@@ -1,16 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "inside src/plots/ write plot.py that allow me to see evals
-# more easily it should read .npz it should use latex figure I added plot_style I want heatmap show both_right,
-# both_wrong, only_en_right etc... I want to see forevery dataset for every model distribution of rewards as box plot
-# between ar and en or gap_z, I want to see both spearman and flip more easily in plots foreach dataset and language"
-# groups() from "so we can using meta and scores to draw a graph of metric vs task type (Chat, Chat Hard etc...)".
-# Rewritten for "make it more easily to read ... rewards.pdf is very large to draw 3x6 plots same for aggreement,
-# categories ... consistenty can be seperate three diagrams and more easily understandable"
-# Models moved to the y axis (shared by the panels) and legends above the panels for "fix spacing in plots" (9 models).
-# Hollow dots, direct labels, shaded quadrants and a heatmap groups.pdf for "the plots are still bad inspire from
-# this" (reference figures).
-# Paper names, dataset selection and tradeoff() for "it looks very bad on paper improve it make it statemenful".
-# Claude Opus 5.5 (claude-opus-5-5): family colors, dots with starred best, ranked flip/spearman, horizontal groups for
-# "what the hell is the pink and red and all that".
 """
 python -m src.plots.plot experiments/eval/config.yaml
 

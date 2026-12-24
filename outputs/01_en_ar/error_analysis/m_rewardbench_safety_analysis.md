@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors for model 01_en_ar on m_rewardbench_safety_samples.md; for every sample give a primary cause and tags, then counts, verdicts on H1-H5 (and O3/O4/O6), and new observations." Causes were judged by reading the (700-char cut) texts; margins, lengths and counts were computed with a Python helper. -->
-
 # 01_en_ar / m_rewardbench_safety: error analysis
 
 Group: 736 pairs. In the group: ar_error_only 88, en_error_only 26, both_wrong 238. So EN accuracy is 64.1% and AR accuracy is 55.7%. The 86 samples reviewed are 30 + 26 + 30.

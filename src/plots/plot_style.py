@@ -1,8 +1,5 @@
-# Written by Claude Opus 5.6 (claude-opus-5-6). User prompt: "I like really the colors of diagrams written in latex can
-# we make plots same style or same colors even"
-# Claude Opus 5.5 (claude-opus-5-5): red and MODEL_COLOR for "what the hell is the pink and red and all that" (colors by loss family).
-# FAMILIES (legend by family, not by model) for "the plots are still bad inspire from this" (reference figures).
 # Shared look of the report plots = the TikZ diagrams: light fill, dark outline, grey axes, LaTeX font.
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

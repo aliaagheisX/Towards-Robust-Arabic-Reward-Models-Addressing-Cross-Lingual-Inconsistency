@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add docs/dataset.md with very small paragrpah on this
-"- drop those 8 prompts; - report ArabPref as an in-domain test; - treat M-RewardBench and MM-Eval as the out-of-domain tests."" -->
 # Datasets
 
 **Training:** UltraFeedback-Arabic and `cultural_alignment_ar_en_dpo` (15.5k parallel EN↔AR pairs).

@@ -1,15 +1,3 @@
-# Length balancing and selective correction by OpenAI GPT-6. User prompt: "how to run two expirments ?"
-# Split into separate opt-in functions with tqdm by Claude Opus 5.5 (claude-opus-5-5). User prompt: "1. add tqdm for
-# all loops, 2. make it modular add new functions instead of updating it like that 3. the old expirments should
-# reproducable so config should access none params of new params and when run it like the modifcaitons wont run"
-# Copied from src/train_rm.py by Claude Opus 5.5 (claude-opus-5-5) with wandb swapped for local mlflow. User prompt:
-# "copy train_rm to train_rm_server.py that use local mlflow instead of wandb"
-# H200 version (T4 fp16/GradScaler/sdpa patch removed; bf16, TF32, attn_implementation, fused AdamW added) by Claude
-# Opus 5.5. User prompt: "I am using H200 so we can remove optimizations of T4 and add optimizations of H200"
-# tqdm on eval and pair-length loops by Claude Opus 5.5. User prompt: "sorry I meant tqdm* for all loops"
-# Hub checkpoint upload removed by Claude Opus 5.5. User prompt: "remove writing checkpoint to hf from train_rm_server"
-# Inherited from train_rm.py: train.group_by_length (HF-style) and fp32 trainable params by Claude Opus 5.5. User prompt: "Can we turn off
-# grad checkpoint and increase batch size ..." ... "Okay let's do plan"
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 

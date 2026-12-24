@@ -1,8 +1,5 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "spawn an agent that write train_rm.py in src and
-# expirments/00_{expr_name}/config.yaml foreach expr we will try". Config format from docs/training_pseudocode.md.
-# H200 copy of config.yaml by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I am using H200 so we can
-# remove optimizations of T4 and add optimizations of H200"; batch sizes for the 32GB MIG slice after an OOM
 # Run: python -m src.train_rm_server experiments/01_train_reward_bradley_en_ar/config_h200.yaml
+
 run_name: 01_train_reward_bradley_en_ar_h200
 seed: 0
 mlflow_experiment: arabic-reward-model   # local mlflow (mlflow.db in the working dir); null disables

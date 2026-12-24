@@ -1,5 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "start writing it" (README outline: "scratch the things
-# that will be put in the README based on the project file"). Packages from the imports in src/ and scripts/.
 torch
 transformers>=4.51   # needed for Qwen3
 peft

@@ -1,6 +1,5 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "spawn an agent that write train_rm.py in src and
-# expirments/00_{expr_name}/config.yaml foreach expr we will try". Config format from docs/training_pseudocode.md.
 # Run: python -m src.train_rm experiments/00_train_reward_bradley_en_only/config.yaml
+
 run_name: 00_train_reward_bradley_en_only
 seed: 0
 wandb_project: arabic-reward-model   # null disables wandb

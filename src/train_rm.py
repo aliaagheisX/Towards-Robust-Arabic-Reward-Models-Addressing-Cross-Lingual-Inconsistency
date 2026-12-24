@@ -1,9 +1,3 @@
-# fp16 autocast + GradScaler (train.amp) added by Claude Opus 5.5 (claude-opus-5-5). User prompt: "Okay change it push it
-# the repo ... and yes start two expirements" (Kaggle T4 GPUs have no fast bfloat16)
-# wandb logging (wandb_project) added by Claude Opus 5.5. User prompt: "I forget to add wandb in project"
-# hub_repo (checkpoint upload) added by Claude Opus 5.5. User prompt: "I added HF_TOKEN on kaggle"
-# train.group_by_length (HF-style) and fp32 trainable params on an fp16 base added by Claude Opus 5.5. User prompt:
-# "Can we turn off grad checkpoint and increase batch size ..." ... "Okay let's do plan"; sdpa GQA patch from the same plan
 """
 Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 

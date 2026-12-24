@@ -1,6 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "spawn multiple agents that see wrong samples flipped samples
-# etc.. foreach dataset/category/classification ar_errors only or en_errors_only foreach like 30 samples and see if
-# assumptions or observing are right or wrong it should be documented each sample outputs/{expr_name}/....md"
 """
 Write error samples for manual / agent review, from the cached eval scores:
   outputs/<model>/error_analysis/<group>_samples.md

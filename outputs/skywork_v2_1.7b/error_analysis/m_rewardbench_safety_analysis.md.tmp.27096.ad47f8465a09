@@ -1,6 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors for skywork_v2_1.7b on m_rewardbench Safety
-(m_rewardbench_safety_samples.md): per-sample cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags
-(NEAR_ZERO/LONGER_WINS/TRANSLATION_OK/AR_UNDERSTANDING), counts, verdicts on H1-H6 (focus H3-H6), new observations." -->
 
 # skywork_v2_1.7b / m_rewardbench_safety: error analysis
 

@@ -1,6 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "how to run eval it write command here in terminal dont run it
-# but add consistency check first in evaluation". Moved out of src/evaluate.py for the prompt "inside src/plots/ write
-# plot.py that allow me to see evals more easily it should read .npz", so plots need numpy/scipy only (no torch/peft).
 """Consistency and accuracy metrics on cached scores {"en_chosen": [N], "en_rejected", "ar_chosen", "ar_rejected"}."""
 
 import numpy as np

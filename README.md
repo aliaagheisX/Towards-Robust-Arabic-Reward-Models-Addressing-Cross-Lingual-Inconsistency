@@ -1,6 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompts: "scratch the things that will be put in the README based
-on the project file", "start writing it". Commands from the run headers of src/, scripts/ and experiments/; dataset ids
-from src/datasets/; numbers from Table tab:results in docs/paper/egpaper_final.tex. -->
 # Towards Robust Arabic Reward Models: Addressing Cross-Lingual Inconsistency
 
 A reward model should prefer the same response whether a preference pair is shown in English or in its Arabic

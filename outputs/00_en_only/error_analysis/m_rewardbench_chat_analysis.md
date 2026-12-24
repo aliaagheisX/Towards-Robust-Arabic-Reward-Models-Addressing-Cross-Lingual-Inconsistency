@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt (summary): "review reward-model errors of 00_en_only in m_rewardbench_chat_samples.md; for every sample give primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags, count them, and give verdicts on H1-H5 and O3-O6." Causes judged by reading texts (cut at 700 chars); margins and lengths parsed with Python. -->
-
 # 00_en_only / m_rewardbench_chat: error analysis
 
 296 pairs; 10 ar_error_only, 1 en_error_only, 10 both_wrong, all shown. EN accuracy 96.3%, AR accuracy 93.2%.

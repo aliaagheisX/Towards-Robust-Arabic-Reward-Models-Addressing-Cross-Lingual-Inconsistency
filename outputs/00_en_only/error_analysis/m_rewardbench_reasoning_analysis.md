@@ -1,12 +1,3 @@
-<!--
-Written by: Claude Opus 5.5 (claude-opus-5-5), as a subagent.
-User prompt (summary): review reward-model errors for 00_en_only on M-RewardBench Reasoning. Read
-m_rewardbench_reasoning_samples.md and, for every sample, give a primary cause (TRANSLATION / LABEL / SUBTLE /
-SAFETY / LENGTH / TRUNCATION / MODEL) and tags (NEAR_ZERO, BROKEN_BY_LAMBDA, FIXED_BY_LAMBDA, LONGER_WINS,
-TRANSLATION_OK). Then give count tables, verdicts on hypotheses H1-H5 (and O3/O4/O6 where relevant), and new
-observations. Be careful and honest.
--->
-
 # 00_en_only / m_rewardbench_reasoning: error analysis
 
 Scope: 90 sampled pairs, 30 per class, out of 1430 in the group (class sizes: ar_error_only 138, en_error_only 63, both_wrong 273). From these counts, 00 gets 76.5% EN and 71.3% AR accuracy on Reasoning. Each class sample has about 10 math-prm pairs (MATH reference solution vs a wrong PRM800K GPT-4 solution) and about 20 HumanEvalPack code pairs (canonical solution vs the same code with a planted bug).
