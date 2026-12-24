@@ -9,6 +9,8 @@
 \graphicspath{{../../outputs/eval/plots/}}
 \setlength{\intextsep}{16pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+% Space between paragraphs by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can we add vertical spaces between paragraphs"
+\setlength{\parskip}{4pt plus 1pt}
 
 % Include other packages here, before hyperref.
 
@@ -28,11 +30,11 @@
 \begin{document}
 
 %%%%%%%%% TITLE
-\title{Toward Arabic}
+\title{Towards Robust Arabic Reward Models: Addressing Cross-Lingual Inconsistency}
 
 \author{Aliaa Gheis \and Menna Mohammed \and Yara Hisham \\
 \and Computer Engineering Department \\
- Faculty of Engineering, Cairo University, Cairo, Egypt
+ Faculty of Engineering, Cairo University, Egypt
 }
 
 \maketitle
@@ -46,9 +48,10 @@
 
 %%%%%%%%% BODY TEXT
 \section{Introduction}
-The development of Large Language Models (LLMs) has significantly advanced Natural Language Processing (NLP), enabling machines to generate human-like text across various applications. However, generating fluent responses does not always guarantee that outputs are helpful, accurate, or aligned with human expectations. Therefore, aligning language models with human preferences has become an important research direction.
-
-One widely used approach is Reinforcement Learning from Human Feedback (RLHF), in which reward models learn to evaluate generated responses based on human preferences. By training on preference data, where humans compare responses and select the better one, reward models assign scores that guide language models toward more desirable outputs.
+% First paragraph removed and next sentence reworded by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I think in
+% intro we can start from second paragraph I feel the first one doesnt make sence or add value".
+% RLHF generalised to RL (option 1) for the prompt "use option 1".
+A widely used way to align large language models is reinforcement learning (RL), in which a reward model scores generated responses and the language model is trained to increase that score. By training on preference data, where humans compare responses and select the better one, reward models assign scores that guide language models toward more desirable outputs.
 
 Although reward modeling has been widely explored in English, its application to Arabic presents unique challenges, including morphological complexity, dialect diversity, code-switching, and spelling variations. Moreover, the limited availability of high-quality Arabic preference datasets makes developing reliable reward models more challenging.
 
@@ -59,21 +62,18 @@ Although reward modeling has been widely explored in English, its application to
 % Rewritten after a reviewer-agent pass (Claude Opus 5.5) for the prompt "now from techincal writing guides spawn an
 % agent that judge 4 bullet points with their paragraph and you update it again". Claims checked against tab:results.
 % Contributions restored to the pre-review version for the prompt "return back the 4 contributions they were actually good".
-Multilingual reward models are trained on both English and Arabic, and are expected to prefer the same response in either language. We find this often fails: given the same prompt and two responses, a model can prefer one in English and the other in Arabic. We aim to reduce this disagreement without making the model worse at picking the better response.
+% Exaggerations removed, prior-work sentence, citation and outline added for the prompt "I agree in 1 remove and
+% exgraggation from intro okay with 2 okay with 3 okay with 4".
+Multilingual reward models are used for both English and Arabic~\cite{gureja2024mrewardbench}, and are expected to prefer the same response in either language. We find this often fails: given the same prompt and two responses, a model can prefer one in English and the other in Arabic. Prior work measures this disagreement~\cite{zhou2026lower,zhang2025carb}; we also train reward models to reduce it, without making them worse at picking the better response.
 
 We make four contributions:
 \begin{enumerate}
-\item We show that public reward models often disagree between English and Arabic, even when they judge each language well.
-\item We show that training on Arabic examples as well reduces the disagreement but does not remove it: understanding Arabic is not enough, so the model also needs to be trained to agree across languages.
-\item We add a training term that pushes the English and Arabic scores to match. It reduces disagreement further but makes the model judge answers less well. If only the Arabic scores are moved toward the English ones, and English is left as it is, most of the improvement remains and much less is lost.
+\item We show that public reward models often disagree between English and Arabic.
+\item We show that training on Arabic examples as well reduces the disagreement but does not remove it, so we also train the model to agree across languages.
+\item We add a training term that pushes the English and Arabic scores to match. It reduces disagreement further but makes the model judge answers less well. If only the Arabic scores are moved toward the English ones, and English is left as it is, part of the improvement remains at a much smaller cost.
 \item We try two other training changes. The first balances training examples by answer length, so the model cannot simply prefer the longer answer. The second acts only on examples where the two languages disagree, and corrects the language that picked the worse answer. Neither clearly reduces disagreement more than training on both languages.
 \end{enumerate}
 
-% The paper outline is as follows: Section~\ref{sec:related} reviews 
-% related work. Section~\ref{sec:method} describes the SPARE framework and corruption 
-% protocols. Section~\ref{sec:expSetup} states the setup we used to produce the results.  Section~\ref{sec:results} presents experimental results, and 
-% Section~\ref{sec:conc} concludes with a short discussion of findings, limitations, and 
-% directions for future work.
 
 %----------------------------------------------------------------
 \section{Related Work}
@@ -117,7 +117,7 @@ M-RewardBench & test (out-of-domain) & 2,844 \\
 
 \begin{itemize}
 \item \textbf{UltraFeedback-Arabic}~\cite{ultrafeedbackarabic}: translates UltraFeedback~\cite{cui2023ultrafeedback} into Arabic; we pair each row with its English original.
-\item \textbf{Cultural alignment}: the ArabPref training set~\cite{liang2026arabpref}; we drop noisy translations and prompts shared with ArabPref.
+\item \textbf{Cultural alignment}: the ArabPref training set~\cite{liang2026arabpref}; we drop broken translations (rule checks, then LaBSE EN--AR similarity below 0.57 on the prompt or either response) and prompts shared with ArabPref.
 \item \textbf{ArabPref}~\cite{liang2026arabpref}: tests country-conditioned cultural preferences in English and MSA.
 \item \textbf{M-RewardBench}~\cite{gureja2024mrewardbench}: translates RewardBench~\cite{lambert2024rewardbench}; we join it with the English original and drop prompts shared with UltraFeedback.
 \end{itemize}
@@ -126,23 +126,26 @@ M-RewardBench & test (out-of-domain) & 2,844 \\
 \label{sec:objectives}
 % Moved here from Experimental Setup by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I feel like we need to move
 % description of problem from experimental setup like what are margin matching etc... to methadaology description move it"
-We fine-tune Qwen3-0.6B~\cite{yang2025qwen3} with LoRA~\cite{hu2021lora} and a scalar score head on parallel English--Arabic pairs. The Bradley--Terry loss~\cite{bradley1952rank} on language $\ell$ is $\mathrm{BT}_\ell = -\mathbb{E}[\log\sigma(m_\ell)]$. We train three objectives.
+We fine-tune Qwen3-0.6B~\cite{yang2025qwen3} with LoRA~\cite{hu2021lora} and a scalar score head on parallel English--Arabic pairs. The Bradley--Terry loss~\cite{bradley1952rank} on language $\ell$ is $\mathrm{BT}_\ell = -\mathbb{E}[\log\sigma(m_\ell)]$.
+% Baselines and one "why" sentence per objective by Claude Opus 5.5 (claude-opus-5-5). User prompt: "fix 1,2,3,6".
+% Reasons from docs/aligned_plan.md (detached) and docs/methodology_writing_guide.md (selective correction).
+Our two baselines use the Bradley--Terry loss alone: an \emph{English-only} baseline trained on English pairs ($w_{ar}=0$, $\lambda=0$ in Eq.~\ref{eq:match}) and a \emph{bilingual} baseline trained on both languages ($\lambda=0$). We also evaluate Skywork-Reward-V2~\cite{liu2025skyworkv2} (0.6B and 1.7B) as released, without training. On top of the bilingual baseline we test three objectives.
 
-\textbf{Margin matching}:
+\textbf{Margin matching} asks for the same margin in both languages:
 \begin{equation}
 \label{eq:match}
 \mathcal{L} = w_{en}\mathrm{BT}_{en} + w_{ar}\mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[(\bar m_{en} - \bar m_{ar})^2\big],
 \end{equation}
-where $\bar m$ clips the margin to $[-10, 10]$. In the \emph{detached} variant, $\bar m_{en}$ is a fixed target (no gradient), so only the Arabic margin moves toward it.
+where $\bar m$ clips the margin to $[-10, 10]$. This term can also pull the English margin down toward the weaker Arabic one. In the \emph{detached} variant, $\bar m_{en}$ is a fixed target (no gradient), so only the Arabic margin moves toward it.
 
-\textbf{Length balancing}:
+\textbf{Length balancing} stops the model from relying on response length, a cue that translation changes:
 \begin{equation}
 \label{eq:len}
 \mathrm{BT}_\ell = -\mathbb{E}\big[\omega_{\ell}\log\sigma(m_\ell)\big],
 \end{equation}
 where $\omega_\ell$ gives the short, similar and long groups (chosen/rejected length ratio below $1/1.2$, within, or above $1.2$) equal total weight per source and language, capped at 3.
 
-\textbf{Selective correction}:
+\textbf{Selective correction}. Margin matching can be met by shrinking both margins toward zero, which does not make the languages agree. Selective correction instead acts only on pairs that flip:
 \begin{equation}
 \label{eq:sel}
 \mathcal{L} = \mathrm{BT}_{en} + \mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[\mathbb{1}_{\text{flip}}\,\sigma(-m_{\text{wrong}})\big],
@@ -162,7 +165,7 @@ For each test pair we compute the margins $m_{en}$ and $m_{ar}$ (Sec.~\ref{sec:o
 \item \textbf{Agreement}: the share of pairs right in both languages, in one, or in neither. A low flip rate can also come from pairs that become wrong in both, and this split shows it.
 \item \textbf{Accuracy} per language ($\mathrm{Acc}_{en}$, $\mathrm{Acc}_{ar}$): checks that consistency is not bought with worse preferences.
 \end{itemize}
-Intervals are 95\% from 1{,}000 paired bootstrap resamples of the test pairs; they cover test-set sampling only, not training seeds.
+We report the standard deviation over 1{,}000 bootstrap resamples of the test pairs; it covers test-set sampling only, not training seeds.
 
 
 \section{Experimental Setup}
@@ -170,6 +173,9 @@ Intervals are 95\% from 1{,}000 paired bootstrap resamples of the test pairs; th
 % Training paragraph, [TODO] rows and bold best by Claude Opus 5.5 (claude-opus-5-5). User prompt: "bold the best
 % results to make it look clear add also small paragraph on experiment like we fine-tune qwen with loss equation $$
 % write it write three and add [TODO] for the currently running"
+% Setup paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can we add small paragraph in experimental setup
+% same for results". From experiments/*/config_h200.yaml.
+All runs fine-tune the same base model on the UltraFeedback-Arabic and Cultural alignment training sets together, for one epoch with 32 pairs per step on one H200 slice (Table~\ref{tab:setup}). Runs differ only in the loss (Table~\ref{tab:runs}). Each run is trained once (seed 0); uncertainty comes from the bootstrap intervals in Sec.~\ref{sec:metrics}. The English-only baseline takes half the time because it scores only the English side of each pair.
 
 \begin{table}[h]
 \centering
@@ -215,12 +221,22 @@ Length balancing & 1 & 1 & 0 & 2 & 3.38h \\
 Selective correction & 1 & 1 & 1 & 2 & 3.48h \\
 \hline
 \end{tabular*}
-\caption{Training runs. Loss: Eq.~\ref{eq:match}; length balancing adds Eq.~\ref{eq:len}; selective correction uses Eq.~\ref{eq:sel}.}
+\caption{Training runs. BT EN only and BT EN+AR are the English-only and bilingual baselines. Loss: Eq.~\ref{eq:match}; length balancing adds Eq.~\ref{eq:len}; selective correction uses Eq.~\ref{eq:sel}.}
 \label{tab:runs}
 \end{table}
 
 \section{Results}
 \label{sec:results}
+% Results paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can we add small paragraph in experimental setup
+% same for results". Numbers from Table tab:results.
+Table~\ref{tab:results} gives accuracy and flip rate on all four sets, and Fig.~\ref{fig:tradeoff} plots the trade-off on M-RewardBench.
+\begin{itemize}
+\item \textbf{Public models.} Skywork-Reward-V2 is the most accurate on M-RewardBench but flips on 11--26\% of pairs across sets.
+\item \textbf{Arabic pairs.} Adding Arabic pairs to the English-only baseline lowers flip on every set, most on Val UltraFeedback (19.8\% $\rightarrow$ 13.7\%), with no loss in English.
+\item \textbf{Margin matching.} It lowers flip further (M-RewardBench: 14.0\% $\rightarrow$ 8.1\% at $\lambda=0.5$) but costs 5.1 points of English accuracy. The detached variant reaches 11.7\% for 0.9 points.
+\item \textbf{Other objectives.} Length balancing and selective correction stay within 2 points of the bilingual baseline in flip; length balancing has our best M-RewardBench accuracy (73.3 EN, 67.5 AR).
+\end{itemize}
+Table~\ref{tab:consistency} shows the same order in Spearman $\rho$. Margin matching also removes the reward gap on the cultural sets (bilingual baseline: $.29$ $\rightarrow$ $-.03$ on Val cultural), but raises the share of pairs wrong in both languages on M-RewardBench from 24.2\% to 30.6\% at $\lambda=0.5$. On the cultural sets all our models are near ceiling ($\geq$98\% English accuracy), so the differences there are small.
 
 \begin{table*}[t]
 \centering
@@ -243,8 +259,36 @@ Length balancing & 76.4 & 73.9 & 14.0 & \textbf{99.0} & 97.7 & 2.1 & 98.9 & 98.1
 Selective correction & 77.1 & 73.9 & 12.6 & 98.9 & 97.3 & 2.1 & 98.9 & \textbf{98.4} & 1.9 & 70.8 & 66.3 & 13.8 \\
 \hline
 \end{tabular*}
-\caption{Accuracy and flip rate (\%) on English and Arabic sides of each pair. Flip: EN and AR preferences disagree (lower is better). Best per column in bold. Baselines: Skywork-Reward-V2~\cite{liu2025skyworkv2}.}
+\caption{Accuracy and flip rate (\%) on English and Arabic sides of each pair. Flip: EN and AR preferences disagree (lower is better). Best per column in bold. BT EN only / BT EN+AR: English-only / bilingual baselines. Public models: Skywork-Reward-V2~\cite{liu2025skyworkv2}.}
 \label{tab:results}
+\end{table*}
+
+% Consistency table by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add another table with spearman, reward gap
+% etc... add it like mean+-std". Value on the full test set +- std over 1000 bootstrap resamples (seed 0) of the
+% cached scores in outputs/eval/scores, same resampling as src/metrics.bootstrap; values match outputs/eval/results.md.
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l|ccc|ccc|ccc|ccc}
+\hline
+ & \multicolumn{3}{c|}{Val UltraFeedback} & \multicolumn{3}{c|}{Val cultural} & \multicolumn{3}{c|}{ArabPref} & \multicolumn{3}{c}{M-RewardBench} \\
+Model & $\rho\uparrow$ & Gap$\rightarrow0$ & BW$\downarrow$ & $\rho\uparrow$ & Gap$\rightarrow0$ & BW$\downarrow$ & $\rho\uparrow$ & Gap$\rightarrow0$ & BW$\downarrow$ & $\rho\uparrow$ & Gap$\rightarrow0$ & BW$\downarrow$ \\
+\hline
+Skywork-V2 0.6B & $.708_{\pm .008}$ & $\mathbf{-.002_{\pm .011}}$ & $15.5_{\pm .7}$ & $.624_{\pm .019}$ & $.466_{\pm .024}$ & $4.4_{\pm .8}$ & $.630_{\pm .010}$ & $.454_{\pm .012}$ & $4.7_{\pm .4}$ & $.755_{\pm .007}$ & $\mathbf{.024_{\pm .010}}$ & $9.2_{\pm .5}$ \\
+Skywork-V2 1.7B & $.768_{\pm .007}$ & $.155_{\pm .011}$ & $\mathbf{14.6_{\pm .7}}$ & $.761_{\pm .013}$ & $.625_{\pm .020}$ & $3.1_{\pm .7}$ & $.759_{\pm .007}$ & $.578_{\pm .011}$ & $3.5_{\pm .4}$ & $.815_{\pm .005}$ & $.243_{\pm .007}$ & $\mathbf{5.8_{\pm .4}}$ \\
+\hline
+BT EN only & $.743_{\pm .008}$ & $-.236_{\pm .010}$ & $16.1_{\pm .7}$ & $.882_{\pm .006}$ & $.612_{\pm .013}$ & $0.9_{\pm .4}$ & $.874_{\pm .004}$ & $.570_{\pm .007}$ & $0.6_{\pm .1}$ & $.831_{\pm .006}$ & $-.198_{\pm .010}$ & $23.5_{\pm .8}$ \\
+BT EN+AR & $.862_{\pm .005}$ & $-.135_{\pm .008}$ & $17.7_{\pm .8}$ & $.939_{\pm .003}$ & $.291_{\pm .010}$ & $0.7_{\pm .3}$ & $.925_{\pm .003}$ & $.257_{\pm .006}$ & $\mathbf{0.3_{\pm .1}}$ & $.864_{\pm .005}$ & $-.174_{\pm .009}$ & $24.2_{\pm .8}$ \\
+Matching $\lambda=0.1$ & $.929_{\pm .003}$ & $-.078_{\pm .005}$ & $19.7_{\pm .8}$ & $.982_{\pm .001}$ & $\mathbf{-.030_{\pm .006}}$ & $1.6_{\pm .5}$ & $.969_{\pm .002}$ & $\mathbf{-.040_{\pm .004}}$ & $0.6_{\pm .1}$ & $.919_{\pm .003}$ & $-.135_{\pm .006}$ & $27.4_{\pm .8}$ \\
+Matching $\lambda=0.5$ & $\mathbf{.968_{\pm .002}}$ & $-.059_{\pm .004}$ & $22.3_{\pm .8}$ & $\mathbf{.988_{\pm .001}}$ & $-.041_{\pm .005}$ & $1.7_{\pm .5}$ & $\mathbf{.974_{\pm .002}}$ & $-.047_{\pm .003}$ & $0.7_{\pm .2}$ & $\mathbf{.957_{\pm .002}}$ & $-.098_{\pm .004}$ & $30.6_{\pm .8}$ \\
+Detached $\lambda=0.1$ & $.891_{\pm .004}$ & $-.031_{\pm .007}$ & $18.1_{\pm .8}$ & $.953_{\pm .003}$ & $-.131_{\pm .010}$ & $1.4_{\pm .4}$ & $.941_{\pm .002}$ & $-.128_{\pm .006}$ & $0.5_{\pm .1}$ & $.880_{\pm .005}$ & $-.138_{\pm .009}$ & $25.5_{\pm .8}$ \\
+Length balancing & $.855_{\pm .005}$ & $-.205_{\pm .009}$ & $17.8_{\pm .7}$ & $.937_{\pm .003}$ & $.197_{\pm .010}$ & $\mathbf{0.6_{\pm .3}}$ & $.925_{\pm .002}$ & $.176_{\pm .006}$ & $0.5_{\pm .1}$ & $.854_{\pm .006}$ & $-.227_{\pm .010}$ & $21.6_{\pm .8}$ \\
+Selective correction & $.866_{\pm .005}$ & $-.200_{\pm .009}$ & $18.2_{\pm .8}$ & $.936_{\pm .004}$ & $.147_{\pm .010}$ & $0.9_{\pm .4}$ & $.924_{\pm .003}$ & $.125_{\pm .006}$ & $0.4_{\pm .1}$ & $.868_{\pm .005}$ & $-.195_{\pm .009}$ & $24.6_{\pm .8}$ \\
+\hline
+\end{tabular*}
+\caption{Consistency metrics, value $\pm$ bootstrap std (1{,}000 resamples of the test pairs). $\rho$: Spearman correlation of EN and AR rewards. Gap: $\mathbb{E}[z(r_{ar}) - z(r_{en})]$, best when closest to 0. BW: pairs wrong in both languages (\%). Best per column in bold. Skywork-V2: Skywork-Reward-V2.}
+\label{tab:consistency}
 \end{table*}
 
 % Statement captions by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can you look on plot it looks very bad on paper
@@ -290,14 +334,14 @@ Selective correction & 77.1 & 73.9 & 12.6 & 98.9 & 97.3 & 2.1 & 98.9 & \textbf{9
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]{agreement.pdf}
-\caption[Share of pairs right in both languages, in one, or in neither]{Share of pairs right in both languages, in one, or in neither.\\ \textbf{Observation:} Part of the consistency from margin matching comes from pairs that become wrong in both languages: on M-RewardBench, \emph{both wrong} grows from 24\% (BT EN+AR) to 31\% ($\lambda=0.5$) while \emph{both right} stays at 61--62\%.}
+\caption[Share of pairs right in both languages, in one, or in neither]{Share of pairs right in both languages, in one, or in neither.\\ \textbf{Observation:} Part of the consistency from margin matching comes from pairs that become wrong in both languages: on M-RewardBench, \emph{both wrong} grows from 24\% (bilingual baseline) to 31\% ($\lambda=0.5$) while \emph{both right} stays at 61--62\%.}
 \label{fig:agreement}
 \end{figure*}
 
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]{groups.pdf}
-\caption[Change against BT EN+AR per M-RewardBench category, in points]{Change against BT EN+AR per M-RewardBench category, in points.\\ \textbf{Observation:} The cost of margin matching is concentrated in Safety: $\lambda=0.5$ loses 10 points of English accuracy there, against at most 7 elsewhere. Length balancing is the only run that gains in both languages on Safety and Chat Hard (+3 to +4). Skywork gains 13--31 points of accuracy on the hard categories but mostly flips more.}
+\caption[Change against the bilingual baseline per M-RewardBench category, in points]{Change against the bilingual baseline per M-RewardBench category, in points.\\ \textbf{Observation:} The cost of margin matching is concentrated in Safety: $\lambda=0.5$ loses 10 points of English accuracy there, against at most 7 elsewhere. Length balancing is the only run that gains in both languages on Safety and Chat Hard (+3 to +4). Skywork gains 13--31 points of accuracy on the hard categories but mostly flips more.}
 \label{fig:groups}
 \end{figure*}
 
