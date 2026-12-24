@@ -1,0 +1,65 @@
+src/datasets/m_rewardbench.py
+  s_d36279f6fdae55::t_e5d038689dc6c4 3-4,14-15,21,28,32,97,99-113
+src/train_rm_server.py
+  s_8132e854e07965::t_bf898d26ed101f 287-290
+  s_8132e854e07965::t_32758eb7fadf0f 2-4
+  s_8132e854e07965::t_172bee8be5ae3a 19,21-23
+  s_8132e854e07965::t_527e0ef87f9b46 209
+  s_8132e854e07965::t_76c339de8c2034 331
+  s_b1dce6221976ed::t_bcec49fb06137c 1,32-33,99-100,102-103,106,110-111,165,169-170,173-174
+  s_8132e854e07965::t_b3d51dcfc8d996 82-98,101,104-105,107-109,122-128
+  s_8132e854e07965::t_bd906327f5369d 143-164,168,172
+  s_8132e854e07965::t_274257d03bd054 129-131
+  s_b66da631c3957a::t_8bcfdfb635d62f 132
+experiments/05_length_balanced/config_h200.yaml
+  s_b1dce6221976ed::t_f680ed7110f1d6 1-40
+experiments/eval/new_losses.yaml
+  s_b1dce6221976ed::t_f680ed7110f1d6 1-20
+experiments/06_selective_correction/config_h200.yaml
+  s_b1dce6221976ed::t_f680ed7110f1d6 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2df5f4368178f64274399e4527b668915fc0a08b",
+  "prompts": {},
+  "humans": {
+    "h_1bae4f7c02878d": {
+      "author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  },
+  "sessions": {
+    "s_8132e854e07965": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e2c0e591-6f2b-446e-bc13-68f094cbc8f6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    },
+    "s_b1dce6221976ed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a529-0336-7140-bf9a-b3b343216913",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    },
+    "s_b66da631c3957a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "600eddf6-ddba-40ef-af5d-9232a06bceb2",
+        "model": "unknown"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    },
+    "s_d36279f6fdae55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3cfb1ce7-f74b-4a31-9865-f62c6809c306",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alia AbdElAziz <alia.abdelaziz@fawry.com>"
+    }
+  }
+}
