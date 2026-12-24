@@ -1,6 +1,5 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can I run evals on model of expr05 on remaining of mgi
-# and how to write command to run this model alone?"
 # Run: python -m src.evaluate experiments/eval/05_only.yaml
+
 data_root: data
 max_len: 1024
 batch_size: 8            # small, shares the MIG slice with a running training job

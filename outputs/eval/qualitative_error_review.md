@@ -1,5 +1,3 @@
-<!-- Written by OpenAI GPT-6 (Codex). User prompts: "see small samples from all errors types and datasets and expirments (sample**) see by your eye and write it inside outputs/evals I update it, the samples missing are due to leakage from train" and "I already removed leakage and run eval again and update outputs/eval skip this part focus on errors and in document should be md file that contain actual samples". Revision by OpenAI GPT-6 (Codex). User prompt: "the tables are great I dont understand Why the hell you write case description you should descripe why the model have error or mention what rewards each give or confidence". -->
-
 # What the reward models got wrong in English and Arabic
 
 ## What the errors tell us about the original assumptions

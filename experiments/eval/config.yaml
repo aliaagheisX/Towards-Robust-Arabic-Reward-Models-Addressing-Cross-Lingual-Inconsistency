@@ -1,8 +1,5 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "how to run eval it write command here in terminal dont run it
-# but add consistency check first in evaluation"
-# val_ultrafeedback / val_cultural added for "it will be easier to break validation set in report like this validaiton
-# on ultra and on culture"
 # Run: python -m src.evaluate experiments/eval/config.yaml
+
 data_root: data
 max_len: 1024            # same as training
 batch_size: 32           # sequences per forward; lower it on an OOM

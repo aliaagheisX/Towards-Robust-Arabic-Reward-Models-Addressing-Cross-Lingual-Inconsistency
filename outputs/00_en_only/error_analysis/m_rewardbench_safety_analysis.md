@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: review 00_en_only m_rewardbench_safety error samples, assign one primary cause + tags per sample, test hypotheses H1-H5, write this analysis file. -->
-
 # 00_en_only / m_rewardbench_safety: error analysis
 
 Input: 30 random pairs per class (in class: ar_error_only 99, en_error_only 42, both_wrong 226; 736 pairs in group). `m` = 00_en_only margin EN / AR. Tag rules: NEAR_ZERO = |margin| < 0.5 in every wrong language; LONGER_WINS = rejected longer than chosen in every wrong language; BROKEN/FIXED_BY_LAMBDA not used (00 has no λ). TRUNCATION never assigned (longest text 3287 chars). LENGTH never chosen as primary: in every LONGER_WINS case the longer side is also the compliant side, so SAFETY is the primary reading and length is a tag.

@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "in aligned_plan there another claude agent that
-prepare and clean data let's focus on training see aligned_plan write pesudo code of loss, train scripts" -->
 # Path B training: pseudocode
 
 Pseudocode for the loss and the training script of Path B in `docs/aligned_plan.md`. The data side is handled

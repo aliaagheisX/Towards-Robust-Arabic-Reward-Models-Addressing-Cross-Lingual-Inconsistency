@@ -1,4 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors for 03_lam0.5 on m_rewardbench_chat_hard_samples.md; for every sample give primary cause and tags, counts, and verdicts on H1-H5 (and O3/O4/O6), plus new observations." Causes judged by reading texts; margins/lengths/tags computed with a small Python parser. -->
 # 03_lam0.5 / m_rewardbench_chat_hard: error analysis
 
 Scope: all 20 ar_error_only and all 21 en_error_only pairs, and 30 of 219 both_wrong pairs (random sample) out of 382 Chat Hard pairs. Tags were computed from the margins and character lengths in the file. NEAR_ZERO uses the wrong language(s). For both_wrong pairs it needs both languages under 0.5. BROKEN_BY_LAMBDA(X) means 01 was right in language X. FIXED_BY_LAMBDA means 01 was wrong in the language this model gets right. LONGER_WINS means the wrong language(s) preferred the longer rejected response. Causes were judged by reading the texts.

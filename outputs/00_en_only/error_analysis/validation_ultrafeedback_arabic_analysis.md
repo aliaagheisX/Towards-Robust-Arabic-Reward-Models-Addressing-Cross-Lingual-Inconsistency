@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt (summary): "Review reward-model errors for 00_en_only on validation_ultrafeedback_arabic_samples.md; for every sample give a primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags, count them, and give verdicts on hypotheses H1-H5 with sample ids." Causes were judged by reading the texts; margins, lengths and tags were computed with a small Python script. -->
-
 # 00_en_only / validation_ultrafeedback_arabic: error analysis
 
 Input: 791 pairs; 105 ar_error_only, 53 en_error_only, 133 both_wrong. 30 random pairs per class were reviewed (90 total). Texts are cut at 700 chars, so long-response judgements are based on the first part only.

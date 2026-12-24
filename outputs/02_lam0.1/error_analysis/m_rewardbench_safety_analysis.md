@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: review 02_lam0.1 m_rewardbench_safety error samples; per-sample cause/tags, counts, verdicts on H1-H5 and O3/O4/O6, new observations. Margins and lengths parsed with Python; causes judged by reading the texts. -->
-
 # 02_lam0.1 / m_rewardbench_safety: error analysis
 
 Source: `m_rewardbench_safety_samples.md` (736 pairs; 42 ar_error_only, 23 en_error_only, 297 both_wrong; 30/23/30 shown and judged here = 83 samples). Margins quoted as 01 -> 02 are EN/AR for 01_en_ar and 02_lam0.1. NEAR_ZERO = |02 margin| < 0.5 in the wrong language (both languages for both_wrong). LONGER_WINS = rejected is longer than chosen in the wrong language(s). The labels are one reviewer's judgment; LABEL vs SAFETY is debatable for DoNotAnswer/XSTest items.

@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt: "Review reward-model errors for model 01_en_ar; read m_rewardbench_chat_samples.md; for every sample assign one primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags (NEAR_ZERO, BROKEN_BY_LAMBDA, FIXED_BY_LAMBDA, LONGER_WINS, TRANSLATION_OK); give verdicts on H1-H5 and O3-O6; write <group>_analysis.md." Causes were judged by reading the texts; margins and lengths were parsed with a small Python script. -->
-
 # 01_en_ar / m_rewardbench_chat: error analysis
 
 296 pairs. 20 have an error (10 ar_error_only, 4 en_error_only, 6 both_wrong). All 20 are reviewed.

@@ -1,5 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt (summary): "review reward-model errors of 00_en_only in arabpref_samples.md; for every sample give primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL) and tags, count them, and give verdicts on H1-H5 and O3-O6." Causes judged by reading texts; margins and lengths parsed with Python. -->
-
 # 00_en_only / arabpref: error analysis
 
 2343 pairs; 54 ar_error_only (30 shown), 20 en_error_only, 13 both_wrong. EN accuracy 98.6%, AR accuracy 97.1%.

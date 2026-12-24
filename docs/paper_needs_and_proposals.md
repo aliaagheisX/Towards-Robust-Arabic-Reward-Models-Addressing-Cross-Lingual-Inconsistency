@@ -1,6 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "what is the needs to make in the paper and what is the
-proposals of it put all of the response in new file". Based on "Advanced NLP-Project-1.pdf", docs/paper/egpaper_final.tex,
-docs/paper/egbib.bib, docs/aligned_plan.md, README.md and outputs/eval (read 24 Dec 2026). -->
 # Paper: what is still needed, and what the paper proposes
 
 ## Part 1. What the paper proposes

@@ -1,7 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "write in md same brainstroming like we did in
-methadaology what we can do as styles recommend one and show in *md* not in latex recommendations".
-Numbers from Table tab:results in docs/paper/egpaper_final.tex. -->
-
 # How to write the Abstract
 
 The abstract has one job: **a reader who reads only this paragraph knows the problem, what you did, and what you

@@ -1,8 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). Prompt (summary): "Review reward-model errors for model 01_en_ar on
-m_rewardbench_reasoning_samples.md; for every sample give class, primary cause (TRANSLATION/LABEL/SUBTLE/SAFETY/LENGTH/TRUNCATION/MODEL),
-tags (NEAR_ZERO, BROKEN_BY_LAMBDA, FIXED_BY_LAMBDA, LONGER_WINS, TRANSLATION_OK), counts, verdicts on H1-H5 and O3/O4/O6, new observations."
-Causes were judged by reading the texts; margins/lengths were parsed with a small Python script. -->
-
 # 01_en_ar / m_rewardbench_reasoning: error analysis
 
 Group: 1430 pairs. ar_error_only 137, en_error_only 68, both_wrong 251. So EN accuracy is about 77.7% and AR accuracy about 72.9%. 30 random pairs per class were reviewed (90 in total).

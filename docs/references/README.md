@@ -1,5 +1,3 @@
-<!-- Written by Claude (research subagent). User prompt: "spawn a research agent that search on recent papers and blogs and download it there" -->
-
 # References: Robust Arabic Reward Models / Cross-lingual Inconsistency
 
 Collected 2026-12-20. All arXiv IDs and titles were checked against the arXiv API; the Hugging Face IDs were checked against the HF API.

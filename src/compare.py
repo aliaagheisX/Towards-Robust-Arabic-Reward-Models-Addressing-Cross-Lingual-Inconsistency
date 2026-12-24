@@ -1,6 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I dont understand why I need to run reval just to compare
-# when I already have all scores I need" / "so divide it into two one for compare and one for eval".
-# Report part moved out of src/evaluate.py so it runs on cached scores without torch/peft/transformers or a GPU.
 """
 Build the comparison tables from the scores cached by src/evaluate.py (output_dir/scores/<model>/<dataset>.npz).
 

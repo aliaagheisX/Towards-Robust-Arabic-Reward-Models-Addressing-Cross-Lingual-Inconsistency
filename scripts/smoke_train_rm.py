@@ -1,5 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "write in scripts script to smoke test train_rm by training
-# for 100 epochs with very small train data to see if it will overfit or not (if you can do it on my device do it)"
 """Overfit smoke test: train with src.train_rm on a tiny train set, then score the same pairs.
 Passes if train accuracy (EN and AR) reaches min_train_acc.
 

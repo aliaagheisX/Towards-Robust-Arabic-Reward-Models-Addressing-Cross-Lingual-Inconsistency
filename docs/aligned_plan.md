@@ -1,8 +1,3 @@
-<!-- Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can you write aligned_plan.md with simple paragraphs of
-the plan aligned with requirments path B with small of A". Based on docs/plan.md, docs/dataset.md and
-"Advanced NLP-Project-1.pdf". Section "Status after the first runs" added by Claude Opus 5.5 from the prompt
-"can you access this links and see outputs evals etc... I want to make sure exprs are actually meaningful I don't feel
-it is ... let's update our plan" (MLflow runs 02 and 03 on the H200 server, read 22 Dec 2026). -->
 # Aligned Plan: Path B with a small Path A
 
 ## Application and direction

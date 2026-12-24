@@ -1,12 +1,3 @@
-<!--
-Written by Claude Opus 5.5 (claude-opus-5-5), acting as a review sub-agent.
-Prompt (condensed): "Review reward-model errors for model 00_en_only. Read
-outputs/00_en_only/error_analysis/m_rewardbench_chat_hard_samples.md and, for every sample, assign one primary cause
-(TRANSLATION / LABEL / SUBTLE / SAFETY / LENGTH / TRUNCATION / MODEL) and tags (NEAR_ZERO, BROKEN_BY_LAMBDA,
-FIXED_BY_LAMBDA, LONGER_WINS, TRANSLATION_OK). Write per-sample table, counts, verdicts on H1-H5 (and O3/O4/O6),
-and new observations to m_rewardbench_chat_hard_analysis.md. Be careful and honest; verdicts feed a paper."
-Causes were judged by reading the texts; margins, lengths and the mechanical tags were computed with a small Python script.
--->
 # 00_en_only / m_rewardbench_chat_hard: error analysis
 
 Group: 382 pairs. Error classes: ar_error_only 48, en_error_only 42, both_wrong 161. This review covers the 30 random samples shown per class (90 in total). From those counts, 00 accuracy is about 46.9% in EN and 45.3% in AR.

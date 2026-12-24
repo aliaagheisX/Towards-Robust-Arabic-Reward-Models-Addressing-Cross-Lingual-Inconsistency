@@ -1,29 +1,3 @@
-# Written by Claude Opus 5.5 (claude-opus-5-5). User prompt: "inside src/plots/ write plot.py that allow me to see evals
-# more easily it should read .npz it should use latex figure I added plot_style I want heatmap show both_right,
-# both_wrong, only_en_right etc... I want to see forevery dataset for every model distribution of rewards as box plot
-# between ar and en or gap_z, I want to see both spearman and flip more easily in plots foreach dataset and language"
-# groups() from "so we can using meta and scores to draw a graph of metric vs task type (Chat, Chat Hard etc...)".
-# Rewritten for "make it more easily to read ... rewards.pdf is very large to draw 3x6 plots same for aggreement,
-# categories ... consistenty can be seperate three diagrams and more easily understandable"
-# Models moved to the y axis (shared by the panels) and legends above the panels for "fix spacing in plots" (9 models).
-# Hollow dots, direct labels, shaded quadrants and a heatmap groups.pdf for "the plots are still bad inspire from
-# this" (reference figures).
-# Paper names, dataset selection and tradeoff() for "it looks very bad on paper improve it make it statemenful".
-# Claude Opus 5.5 (claude-opus-5-5): family colors, dots with starred best, ranked flip/spearman, horizontal groups for
-# "what the hell is the pink and red and all that".
-# Claude Opus 5.6 (claude-opus-5-6): tradeoff() without the star, same y scale for EN and AR, for "in figure one, the scale
-# of both En and Ar graph also it's not clear what do we want to visualize as there is a STAR in weird accuracies".
-# One marker per model in the legend instead of labels in tradeoff(), for "the graph contains a lot of text and also some
-# of them is not aligned, and what is the line from the green dot ?".
-# bars() draws horizontal bars from 0 instead of dots for "split the figures of flip rate and spearman correlation into two
-# figures each with its own caption, and make each plot in each figure horizontal histogram"; then vertical bars for "make
-# the y-axis of the plots to be flip rate or spearman correliation , and remove the arrow next to them !".
-# accuracy() as a 2x2 grid with a shared scale, ranked by gap, with the gap written next to each line, for "i want to
-# visualize the language gap , what else can we do to figure 4 to be clearer ?".
-# agreement() as a 2x2 grid, and pies(), for "redraw figure 5 and also add new figure to be the 3 pies"; first colors kept
-# for "change the color of fig5 and 6 to be as same as before".
-# margins() shows the medians like accuracy() (shared code: dumbbell()) for "redraw figure 8 and update its caption".
-# gap() as one dot (mean) and band (middle 50%) per model for "redraw figure 9 and fix figure 1 caption".
 """
 python -m src.plots.plot experiments/eval/config.yaml
 

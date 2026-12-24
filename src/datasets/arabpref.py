@@ -1,5 +1,3 @@
-# Renames and utils.py by Claude Opus 5.5 (claude-opus-5-5). User prompt: "rename functions name _promelm _side move
-# _write to dataset/utils.py do it in all datasets ... make it like actions convert_row_to_* ... option A and rebane"
 """ArabPref: culture-aware preference pairs in English and MSA Arabic.
 
 * Skywalker-Harrison-mbz/ArabPref, configs pref_en (3,300 rows) and pref_ar (2,964 rows)
