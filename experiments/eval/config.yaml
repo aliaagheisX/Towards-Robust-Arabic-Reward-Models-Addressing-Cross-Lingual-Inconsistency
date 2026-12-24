@@ -30,6 +30,7 @@ plot:                    # src/plots/plot.py (paper figures)
   tradeoff_exclude: [skywork_v2_0.6b, skywork_v2_1.7b]  # 92% EN accuracy squeezes our runs into one band
   reference: 01_en_ar                       # shaded quadrants in tradeoff.pdf, differences in groups.pdf
   curve: [01_en_ar, 02_lam0.1, 03_lam0.5]    # joined by a line in tradeoff.pdf (lambda = 0, 0.1, 0.5)
+  pies: {dataset: m_rewardbench, models: [01_en_ar, 03_lam0.5, skywork_v2_1.7b]}  # pies.pdf
   titles: {val_ultrafeedback: Val UltraFeedback, val_cultural: Val cultural, arabpref: ArabPref, m_rewardbench: M-RewardBench}
   names:                 # same names as the paper tables
     00_en_only: BT EN only

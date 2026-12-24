@@ -13,11 +13,9 @@ MODEL_COLOR = {  # one xcolor hue per loss family; lighter = smaller lambda / we
     "05_length_balanced": "#00B300", "06_selective_correction": "#006600",         # green!70!black, green!40!black
     "skywork_v2_0.6b": "#8C8C8C", "skywork_v2_1.7b": "#000000",                    # black!45, black
 }
-FAMILIES = {  # legend entries (family name -> darkest member color, models); plots label single models directly
-    "Bradley--Terry": ("#000099", ["00_en_only", "01_en_ar"]),
-    "Margin matching": ("#B35900", ["02_lam0.1", "03_lam0.5", "04_detach_en"]),
-    "Length bal. / selective corr.": ("#006600", ["05_length_balanced", "06_selective_correction"]),
-    "Skywork-Reward-V2": ("#000000", ["skywork_v2_0.6b", "skywork_v2_1.7b"]),
+MODEL_MARKER = {  # tradeoff.pdf: shape as well as color, so the models stay apart in grey print
+    "00_en_only": "o", "01_en_ar": "s", "02_lam0.1": "^", "03_lam0.5": "v", "04_detach_en": "D",
+    "05_length_balanced": "P", "06_selective_correction": "X",
 }
 DIVERGING =LinearSegmentedColormap.from_list("report", ["#FFB266", "white", "#8080FF"])  # orange!60, white, blue!50
 
