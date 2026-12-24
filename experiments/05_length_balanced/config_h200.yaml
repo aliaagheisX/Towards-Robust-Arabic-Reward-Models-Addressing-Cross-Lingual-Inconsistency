@@ -1,0 +1,40 @@
+# Written by OpenAI GPT-6. User prompt: "how to run two expirments ?"
+run_name: 05_length_balanced_h200
+seed: 0
+mlflow_experiment: arabic-reward-model
+model:
+  path: Qwen/Qwen3-0.6B
+  dtype: bfloat16
+  attn_implementation: sdpa
+  gradient_checkpointing: false
+  lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]}
+data:
+  root: data
+  train: [ultrafeedback_arabic, cultural_alignment]
+  val: [ultrafeedback_arabic, cultural_alignment]
+  max_len: 1024
+  max_train_samples: null
+  max_val_samples: 1000
+loss:
+  w_en: 1.0
+  w_ar: 1.0
+  lam: 0.0
+  length_balance: {similar_ratio: 1.2, max_weight: 3.0}
+train:
+  epochs: 1
+  batch_size: 2
+  eval_batch_size: 8
+  grad_accum: 16
+  lr: 2.0e-4
+  weight_decay: 0.0
+  warmup_ratio: 0.03
+  max_grad_norm: 1.0
+  amp: bfloat16
+  group_by_length: 50
+  log_every: 10
+  eval_every: 250
+  save_every: 100
+  save_total_limit: 2
+  resume_from: latest
+  num_workers: 8
+  output_dir: outputs/05_length_balanced_h200

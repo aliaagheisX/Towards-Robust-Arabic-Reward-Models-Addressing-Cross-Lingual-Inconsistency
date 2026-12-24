@@ -1,0 +1,20 @@
+# Written by OpenAI GPT-6. User prompt: "how to run two expirments ?"
+data_root: data
+output_dir: outputs/eval_new_losses
+max_len: 1024
+batch_size: 8
+dtype: bfloat16
+bootstrap: 1000
+seed: 0
+datasets:
+  val_ultrafeedback: {names: [ultrafeedback_arabic], split: validation}
+  val_cultural: {names: [cultural_alignment], split: validation}
+  arabpref: {names: [arabpref], split: test}
+  m_rewardbench: {names: [m_rewardbench], split: test}
+models:
+  01_en_ar: outputs/01_train_reward_bradley_en_ar_h200/final
+  05_length_balanced: outputs/05_length_balanced_h200/final
+  06_selective_correction: outputs/06_selective_correction_h200/final
+compare:
+  - [05_length_balanced, 01_en_ar]
+  - [06_selective_correction, 01_en_ar]

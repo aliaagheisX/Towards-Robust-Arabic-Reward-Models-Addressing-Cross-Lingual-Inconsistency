@@ -1,3 +1,7 @@
+# Length balancing and selective correction by OpenAI GPT-6. User prompt: "how to run two expirments ?"
+# Split into separate opt-in functions with tqdm by Claude Opus 5.5 (claude-opus-5-5). User prompt: "1. add tqdm for
+# all loops, 2. make it modular add new functions instead of updating it like that 3. the old expirments should
+# reproducable so config should access none params of new params and when run it like the modifcaitons wont run"
 # Copied from src/train_rm.py by Claude Opus 5.5 (claude-opus-5-5) with wandb swapped for local mlflow. User prompt:
 # "copy train_rm to train_rm_server.py that use local mlflow instead of wandb"
 # H200 version (T4 fp16/GradScaler/sdpa patch removed; bf16, TF32, attn_implementation, fused AdamW added) by Claude
@@ -12,8 +16,11 @@ Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pair
 python -m src.train_rm_server experiments/02_train_reward_bradley_consistency_lambda_0.1/config_h200.yaml
 mlflow ui   # browse runs (same folder, or set mlflow_tracking_uri / MLFLOW_TRACKING_URI)
 
-One loss covers B0 / B2 / B3: 
+One loss covers B0 / B2 / B3:
     w_en * BT_en + w_ar * BT_ar + lam * mean((m_en - m_ar)^2)
+Opt-in (absent / null / false = old behavior, so old configs reproduce exactly):
+    loss.length_balance: {similar_ratio, max_weight}  weights BT by length group per source and language
+    loss.correction: true                             replaces margin matching with selective flip repair
 """
 
 import sys
@@ -22,6 +29,8 @@ import math
 import yaml
 import random
 import shutil
+from bisect import bisect_right
+from collections import Counter, defaultdict
 from pathlib import Path
 from loguru import logger
 
@@ -70,12 +79,53 @@ def encode(tok, prompt: list, response: str, max_len: int) -> list[int]:
     return tok(text, add_special_tokens=False)["input_ids"][-max_len:]
 
 
+def length_group(pair: dict, similar_ratio: float) -> str:
+    """short / similar / long by the chosen-to-rejected character-length ratio."""
+    ratio = (1 + len(pair["chosen"])) / (1 + len(pair["rejected"]))
+    return "short" if ratio < 1 / similar_ratio else "long" if ratio > similar_ratio else "similar"
+
+
+def group_weights(counts: Counter, max_weight: float) -> dict:
+    """Equal total weight per group, capped at max_weight; the excess of capped rare groups goes to the others."""
+    remaining, weights = sum(counts.values()), {}
+    for group in sorted(counts, key=counts.get):
+        weights[group] = min(max_weight, remaining / (len(counts) - len(weights)) / counts[group])
+        remaining -= counts[group] * weights[group]
+    return weights
+
+
+def add_length_weights(ds, similar_ratio: float, max_weight: float) -> None:
+    """Store record["bt_weights"][lang] on the train pairs, balanced separately per source and language."""
+    if similar_ratio < 1 or max_weight < 1:
+        raise ValueError("similar_ratio and max_weight must be at least 1")
+    concat, indices = (ds.dataset, ds.indices) if isinstance(ds, Subset) else (ds, range(len(ds)))
+    for lang in ("en", "ar"):
+        groups = defaultdict(list)
+        for i in tqdm(indices, desc=f"length groups {lang}"):
+            groups[bisect_right(concat.cumulative_sizes, i)].append((i, length_group(concat[i][lang], similar_ratio)))
+        for pairs in groups.values():
+            weights = group_weights(Counter(g for _, g in pairs), max_weight)
+            for i, g in tqdm(pairs, desc=f"length weights {lang}", leave=False):
+                concat[i].setdefault("bt_weights", {})[lang] = weights[g]
+
+
 def make_collate(tok, max_len: int):
     def collate(records: list[dict]) -> dict:
         batch = {}
         for lang in ("en", "ar"):  # [chosen_0..chosen_B-1, rejected_0..rejected_B-1] -> [2B, T]
             ids = [encode(tok, r[lang]["prompt"], r[lang][k], max_len) for k in ("chosen", "rejected") for r in records]
             batch[lang] = tok.pad({"input_ids": ids}, return_tensors="pt")
+        return batch
+    return collate
+
+
+def make_weighted_collate(tok, max_len: int):
+    """make_collate plus batch["{lang}_weight"] from record["bt_weights"] (length_balance only)."""
+    base = make_collate(tok, max_len)
+    def collate(records: list[dict]) -> dict:
+        batch = base(records)
+        for lang in ("en", "ar"):
+            batch[lang + "_weight"] = torch.tensor([r["bt_weights"][lang] for r in records], dtype=torch.float32)
         return batch
     return collate
 
@@ -90,20 +140,38 @@ def margins(model, batch: dict, langs: list[str]) -> dict:
     return out
 
 
-def reward_loss(model, batch, w_en, w_ar, lam, clamp_min, clamp_max, detach_en):
+def bt_loss(m: torch.Tensor, weight: torch.Tensor | None = None) -> torch.Tensor:
+    """Bradley-Terry loss, optionally per-pair weighted (length_balance)."""
+    values = -F.logsigmoid(m)
+    return (values * weight.to(values.device)).mean() if weight is not None else values.mean()
+
+
+def margin_matching(m: dict, clamp_min: float, clamp_max: float, detach_en: bool) -> torch.Tensor:
+    m_en = m["en"].clamp(clamp_min, clamp_max)  # clamp only inside the consistency term
+    m_ar = m["ar"].clamp(clamp_min, clamp_max)
+    if detach_en:  # ablation: English margin is a fixed target
+        m_en = m_en.detach()
+    return ((m_en - m_ar) ** 2).mean()
+
+
+def selective_correction(m: dict) -> torch.Tensor:
+    """On an EN/AR flip, push up only the nonpositive margin."""
+    flip = (m["en"] > 0) != (m["ar"] > 0)
+    wrong = torch.where(m["en"] > 0, m["ar"], m["en"])
+    return (flip * torch.sigmoid(-wrong)).mean()
+
+
+def reward_loss(model, batch, w_en, w_ar, lam, clamp_min=-10.0, clamp_max=10.0, detach_en=False,
+                correction=False, length_balance=None):
     langs = ["en"] if (w_ar == 0 and lam == 0) else ["en", "ar"]  # B0: skip the Arabic forward pass
     m = margins(model, batch, langs)
-    loss = w_en * -F.logsigmoid(m["en"]).mean()
-    logs = {"bt_en": -F.logsigmoid(m["en"]).mean().item(), "acc_en": (m["en"] > 0).float().mean().item()}
+    bt = {lang: bt_loss(m[lang], batch[lang + "_weight"] if length_balance else None) for lang in langs}
+    loss = w_en * bt["en"]
+    logs = {"bt_en": bt["en"].item(), "acc_en": (m["en"] > 0).float().mean().item()}
     if "ar" in m:
-        bt_ar = -F.logsigmoid(m["ar"]).mean()
-        m_en = m["en"].clamp(clamp_min, clamp_max)  # clamp only inside the consistency term
-        m_ar = m["ar"].clamp(clamp_min, clamp_max)
-        if detach_en:  # ablation: English margin is a fixed target
-            m_en = m_en.detach()
-        cons = ((m_en - m_ar) ** 2).mean()
-        loss = loss + w_ar * bt_ar + lam * cons
-        logs |= {"bt_ar": bt_ar.item(), "cons": cons.item(), "acc_ar": (m["ar"] > 0).float().mean().item(),
+        cons = selective_correction(m) if correction else margin_matching(m, clamp_min, clamp_max, detach_en)
+        loss = loss + w_ar * bt["ar"] + lam * cons
+        logs |= {"bt_ar": bt["ar"].item(), "cons": cons.item(), "acc_ar": (m["ar"] > 0).float().mean().item(),
                  "flip": ((m["en"] > 0) != (m["ar"] > 0)).float().mean().item()}
     return loss, logs
 
@@ -138,7 +206,7 @@ def group_by_length(order: list[int], lengths: list[int], step_size: int, n_step
     """HF-style: sort each run of n_steps * step_size shuffled pairs by length, cut it into optimizer steps and
     shuffle the steps. Micro-batches hold similar lengths (less padding) and there is no short-to-long trend."""
     rng, out = random.Random(seed), []
-    for start in range(0, len(order), step_size * n_steps):
+    for start in tqdm(range(0, len(order), step_size * n_steps), desc="group by length", leave=False):
         chunk = sorted(order[start:start + step_size * n_steps], key=lengths.__getitem__)
         steps = [chunk[i:i + step_size] for i in range(0, len(chunk), step_size)]
         rng.shuffle(steps)
@@ -216,6 +284,10 @@ def main(config_path: str) -> None:
     collate = make_collate(tok, d["max_len"])
     train = load_split(cfg, d["train"], "train", d.get("max_train_samples"))
     val = load_split(cfg, d["val"], "validation", d.get("max_val_samples"))
+    train_collate = collate
+    if cfg["loss"].get("length_balance"):
+        add_length_weights(train, **cfg["loss"]["length_balance"])
+        train_collate = make_weighted_collate(tok, d["max_len"])
     logger.info(f"train pairs {len(train)}, val pairs {len(val)}")
     val_loader = DataLoader(val, t.get("eval_batch_size", t["batch_size"]), collate_fn=collate, pin_memory=True)
 
@@ -256,7 +328,7 @@ def main(config_path: str) -> None:
         if lengths:
             order = group_by_length(order, lengths, bs * ga, t["group_by_length"], cfg["seed"] + epoch)
         order = order[(step % steps_per_epoch) * bs * ga:]
-        loader = DataLoader(Subset(train, order), bs, collate_fn=collate, num_workers=t.get("num_workers", 2),
+        loader = DataLoader(Subset(train, order), bs, collate_fn=train_collate, num_workers=t.get("num_workers", 2),
                             pin_memory=True)
         for i, batch in enumerate(loader):
             with autocast():
