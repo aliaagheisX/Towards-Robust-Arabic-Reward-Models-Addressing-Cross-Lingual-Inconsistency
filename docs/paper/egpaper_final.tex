@@ -306,12 +306,16 @@ Selective correction & $.866_{\pm .005}$ & $-.200_{\pm .009}$ & $18.2_{\pm .8}$ 
 \label{tab:consistency}
 \end{table*}
 
+% All figure captions merged into one paragraph by Claude Opus 5.6 (claude-opus-5-6). User prompt: "for all figures, make
+% the caption only one paragraph with no "Observation" word".
 % Statement captions by Claude Opus 5.5 (claude-opus-5-5). User prompt: "can you look on plot it looks very bad on paper
 % improve it make it statemenful and easy to read". Numbers from outputs/eval/results.md.
+% Figure 1 caption: shared scale, regions and dashed line defined, by Claude Opus 5.6 (claude-opus-5-6). User prompt: "in figure
+% one, the scale of both En and Ar graph also it's not clear what do we want to visualize as there is a STAR in weird accuracies".
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{tradeoff.pdf}
-\caption[Flip rate against accuracy on M-RewardBench, our runs]{Flip rate against accuracy on M-RewardBench, our runs.\\ \textbf{Observation:} Margin matching trades English accuracy for consistency along one line: $\lambda=0.5$ cuts flip from 14.0\% to 8.1\% but costs 5.1 points of English accuracy. Detached $\lambda=0.1$ keeps most of the flip reduction (11.7\%) for 0.9 points. Only Detached and selective correction reach the green region, on Arabic only, by 0.2--0.4 points. Skywork-Reward-V2 is left out (EN accuracy 88--92\%; Table~\ref{tab:results}).}
+\caption[Flip rate against accuracy on M-RewardBench, our runs]{Flip rate against accuracy on M-RewardBench, our runs; up and left is better, and both panels share the same accuracy scale. Green / orange: better / worse than the bilingual baseline (BT EN+AR) on both metrics. Dashed line: margin matching with growing $\lambda$, starting from the baseline ($\lambda=0$). Margin matching trades English accuracy for consistency along one line: $\lambda=0.5$ cuts flip from 14.0\% to 8.1\% but costs 5.1 points of English accuracy, against 1.8 in Arabic. Detached $\lambda=0.1$ keeps part of the flip reduction (11.7\%) for 0.9 points. Only Detached and selective correction reach the green region, on Arabic only, by 0.2--0.4 points. Skywork-Reward-V2 is left out (EN accuracy 88--92\%; Table~\ref{tab:results}).}
 \label{fig:tradeoff}
 \end{figure*}
 
@@ -337,46 +341,70 @@ Future work can extend these objectives to larger models and multiple seeds, inc
 % Rewritten with statement captions, full-width figures and the stale 00--03 plots (consistency, rewards, scatter)
 % removed for "it looks very bad on paper improve it make it statemenful and easy to read".
 
+% Flip and Spearman split into two figures by Claude Opus 5.6 (claude-opus-5-6). User prompt: "for figure 2 , split the
+% figures of flip rate and spearman correlation into two figures each with its own caption, and make each plot in each
+% figure horizontal histogram". Numbers from outputs/eval/results.md.
 \begin{figure*}[htbp]
 \centering
-\includegraphics[width=\textwidth]{flip.pdf}\\[4pt]
-\includegraphics[width=\textwidth]{spearman.pdf}
-\caption[Flip rate (top) and Spearman correlation of EN and AR rewards (bottom), ranked per dataset]{Flip rate (top) and Spearman correlation of EN and AR rewards (bottom), ranked per dataset.\\ \textbf{Observation:} Training on Arabic pairs is the largest single gain in consistency (Val UltraFeedback flip 19.8\% $\rightarrow$ 13.7\%), and margin matching ranks first on every dataset. Skywork-Reward-V2 0.6B is last on every dataset.}
+\includegraphics[width=\textwidth]{flip.pdf}
+\caption[Flip rate per model, ranked per dataset]{Flip rate per model, ranked per dataset (lower is better). Margin matching ranks first on every dataset and Skywork-Reward-V2 0.6B last. Adding Arabic pairs to the English-only baseline lowers flip on every dataset, most on Val UltraFeedback (19.8\% $\rightarrow$ 13.7\%).}
 \label{fig:flip}
 \end{figure*}
 
 \begin{figure*}[htbp]
 \centering
+\includegraphics[width=\textwidth]{spearman.pdf}
+\caption[Spearman correlation of EN and AR rewards per model, ranked per dataset]{Spearman correlation of EN and AR rewards per model, ranked per dataset (higher is better). Matching $\lambda=0.5$ ranks first on every dataset (.96--.99) and Skywork-Reward-V2 0.6B last (.62--.76). Adding Arabic pairs raises the correlation on every dataset, most on Val UltraFeedback (.74 $\rightarrow$ .86).}
+\label{fig:spearman}
+\end{figure*}
+
+% Figure redrawn and caption rewritten by Claude Opus 5.6 (claude-opus-5-6). User prompt: "i want to visualize the language
+% gap , what else can we do to figure 4 to be clearer ?". Numbers from outputs/eval/results.md.
+\begin{figure*}[htbp]
+\centering
 \includegraphics[width=\textwidth]{accuracy.pdf}
-\caption[English and Arabic accuracy per model; the line length is the language gap]{English and Arabic accuracy per model; the line length is the language gap.\\ \textbf{Observation:} Our runs have a small gap: adding Arabic pairs shrinks it from 5.6 to 3.4 points on Val UltraFeedback. Skywork-Reward-V2 0.6B loses 11--14 points in Arabic on Val cultural, ArabPref and M-RewardBench.}
+\caption[Language gap: Arabic and English accuracy per model]{Language gap: Arabic (hollow) and English (filled) accuracy per model. The number is the gap (EN $-$ AR) in points; models are ranked from the smallest gap to the largest, and all panels share the same scale. Margin matching has the smallest gap on every dataset and Skywork-Reward-V2 0.6B the largest (9.6--13.8 points). Adding Arabic pairs shrinks the gap on Val UltraFeedback (5.6 $\rightarrow$ 3.4), Val cultural and ArabPref, but not on M-RewardBench (5.2 $\rightarrow$ 5.5). A small gap is not always a gain: on M-RewardBench, $\lambda=0.5$ closes it by losing more accuracy in English (5.1 points) than in Arabic (1.8).}
 \label{fig:accuracy}
 \end{figure*}
 
+% Figure redrawn, pies added and both captions written by Claude Opus 5.6 (claude-opus-5-6). User prompt: "redraw figure 5
+% and also add new figure to be the 3 pies". Numbers from outputs/eval/results.md.
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]{agreement.pdf}
-\caption[Share of pairs right in both languages, in one, or in neither]{Share of pairs right in both languages, in one, or in neither.\\ \textbf{Observation:} Part of the consistency from margin matching comes from pairs that become wrong in both languages: on M-RewardBench, \emph{both wrong} grows from 24\% (bilingual baseline) to 31\% ($\lambda=0.5$) while \emph{both right} stays at 61--62\%.}
+\caption[Share of pairs right in both languages, in one, or in neither]{Share of pairs right in both languages (green), only in English (blue), only in Arabic (orange), or in neither (red), ranked by \emph{both right}. The blue and orange parts add up to the flip rate; parts under 4\% are not labeled. When only one language is right, it is mostly English, most clearly for Skywork-Reward-V2. On the cultural sets (Val cultural, ArabPref) our models are right in both languages on at least 95\% of pairs. On M-RewardBench they are wrong in both on 22--31\%, against 6--9\% for Skywork-Reward-V2.}
 \label{fig:agreement}
 \end{figure*}
 
 \begin{figure*}[htbp]
 \centering
+\includegraphics[width=\textwidth]{pies.pdf}
+\caption[Agreement between English and Arabic on M-RewardBench for three models]{Agreement between English and Arabic on M-RewardBench for three models, in \% of pairs (colors as in Fig.~\ref{fig:agreement}). From the bilingual baseline (BT EN+AR) to Matching $\lambda=0.5$, the share of pairs where the languages disagree falls from 14.0\% to 8.1\%, but \emph{both wrong} grows from 24.2\% to 30.6\% while \emph{both right} stays at 61--62\%: on balance, the added agreement is on wrong answers. Skywork-Reward-V2 1.7B disagrees as often as the baseline (14.2\%) but is right in both languages on 80.0\% of pairs.}
+\label{fig:pies}
+\end{figure*}
+
+\begin{figure*}[htbp]
+\centering
 \includegraphics[width=\textwidth]{groups.pdf}
-\caption[Change against the bilingual baseline per M-RewardBench category, in points]{Change against the bilingual baseline per M-RewardBench category, in points.\\ \textbf{Observation:} The cost of margin matching is concentrated in Safety: $\lambda=0.5$ loses 10 points of English accuracy there, against at most 7 elsewhere. Length balancing is the only run that gains in both languages on Safety and Chat Hard (+3 to +4). Skywork gains 13--31 points of accuracy on the hard categories but mostly flips more.}
+\caption[Change against the bilingual baseline per M-RewardBench category, in points]{Change against the bilingual baseline per M-RewardBench category, in points. The cost of margin matching is concentrated in Safety: $\lambda=0.5$ loses 10 points of English accuracy there, against at most 7 elsewhere. Length balancing is the only run that gains in both languages on Safety and Chat Hard (+3 to +4). Skywork gains 13--31 points of accuracy on the hard categories but mostly flips more.}
 \label{fig:groups}
 \end{figure*}
 
+% Figure redrawn and caption rewritten by Claude Opus 5.6 (claude-opus-5-6). User prompt: "redraw figure 8 and update its
+% caption". Medians computed from the cached scores in outputs/eval/scores.
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]{margins.pdf}
-\caption[Margin $z(\text{chosen}) - z(\text{rejected})$ per model, EN next to AR ($>0$: the pair is right)]{Margin $z(\text{chosen}) - z(\text{rejected})$ per model, EN next to AR ($>0$: the pair is right).\\ \textbf{Observation:} Without margin matching, Arabic margins are smaller than English ones on Val cultural and ArabPref; margin matching makes them equal. On M-RewardBench most margins are close to 0.}
+\caption[Median preference margin in Arabic and English per model]{Median preference margin in Arabic (hollow) and English (filled) per model. The margin $z(\text{chosen}) - z(\text{rejected})$ is how much higher the chosen response scores than the rejected one, so further right is a stronger preference. The number is the difference (EN $-$ AR); models are ranked from the smallest difference to the largest, and all panels share the same scale. Without margin matching, preferences are weaker in Arabic on every dataset, most for the English-only baseline on the cultural sets (Val cultural: 2.02 in English, 1.19 in Arabic). Matching makes them nearly equal (a difference of at most 0.07), and the detached variant is slightly stronger in Arabic on the cultural sets. On M-RewardBench all our models have weak preferences (medians of 0.12--0.30).}
 \label{fig:margins}
 \end{figure*}
 
+% Figure redrawn and caption rewritten by Claude Opus 5.6 (claude-opus-5-6). User prompt: "redraw figure 9 and fix figure 1
+% caption". Means as in Table tab:consistency.
 \begin{figure*}[htbp]
 \centering
 \includegraphics[width=\textwidth]{gap.pdf}
-\caption[Reward difference $z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward)]{Reward difference $z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward).\\ \textbf{Observation:} Without margin matching, the same response gets a higher reward in Arabic on the cultural sets; margin matching removes this offset, and the detached variant slightly reverses it.}
+\caption[Reward difference between the Arabic and the English version of the same response]{Reward difference $z(\text{AR}) - z(\text{EN})$ between the Arabic and the English version of the same response. Right of 0: the Arabic version scores higher; left: the English one. Dot and number: mean (Gap in Table~\ref{tab:consistency}); band: middle 50\% of responses. Models are ranked from the mean closest to 0, and all panels share the same scale. Without margin matching, the same response scores higher in Arabic on the cultural sets (Val cultural and ArabPref), most for Skywork-Reward-V2 1.7B and the English-only baseline (0.57--0.62). Matching brings the mean close to 0 there and, at $\lambda=0.5$, has the narrowest band on every dataset; the detached variant slightly reverses the offset ($-0.13$). On Val UltraFeedback and M-RewardBench our models score the English version slightly higher.}
 \label{fig:gap}
 \end{figure*}
 
