@@ -32,7 +32,7 @@
 %%%%%%%%% TITLE
 \title{Towards Robust Arabic Reward Models: Addressing Cross-Lingual Inconsistency}
 
-\author{Aliaa Gheis \and Menna Mohammed \and Yara Hisham \\
+\author{Aliaa Gheis \and Menna Abdelbaset \and Yara Hisham \\
 \and Computer Engineering Department \\
  Faculty of Engineering, Cairo University, Egypt
 }
@@ -43,7 +43,12 @@
 
 %%%%%%%%% ABSTRACT
 \begin{abstract}
-
+% Abstract by Claude Opus 5.5 (claude-opus-5-5). User prompts: "Could you suggest ways or plans to write the abstract
+% before writing it", "go with plan 1 with two numbers and detached". Plan 1: same order as the intro contributions,
+% questions implicit. Numbers from Table tab:results (M-RewardBench, BT EN+AR vs Matching lambda=0.5).
+% Rewritten so each sentence follows from the previous one for "i don't like it i think that it is not connected to
+% each other".
+A reward model should prefer the same response whether a preference pair is written in English or in Arabic, yet public reward models such as Skywork-Reward-V2 often prefer one response in English and the other in Arabic. To reduce this disagreement, we fine-tune Qwen3-0.6B as a reward model on parallel English--Arabic pairs. Training on both languages instead of English alone lowers the disagreement, but a large part of it remains. We therefore add a margin-matching loss that asks the model to prefer the chosen response equally strongly in both languages. This lowers the disagreement further, from 14.0\% to 8.1\% of pairs on M-RewardBench, but costs 5.1 points of English accuracy, since the loss can also pull the English preferences toward the weaker Arabic ones. Holding the English side fixed and moving only the Arabic side avoids most of this cost while keeping part of the gain. Two further changes, balancing pairs by response length and correcting only the pairs that disagree, do not lower the disagreement beyond training on both languages. Together, these results show that agreeing across languages and choosing the better response can pull against each other.
 \end{abstract}
 
 %%%%%%%%% BODY TEXT
@@ -76,15 +81,25 @@ We make four contributions:
 
 
 %----------------------------------------------------------------
-\section{Related Work}
+\section{Literature Review}
 \label{sec:related}
 % Citations by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add small description on each dataset very small and
 % active also add citations of each dataset and model we used also add citation to main paper we inspire idea from
 % ("Lower-Resource, Higher Scores", CARB)"
-Our work builds on two studies. Zhou \etal~\cite{zhou2026lower} show that evaluators score identical pairs differently across languages even at above 90\% pairwise accuracy. CARB~\cite{zhang2025carb} measures the cross-lingual rewarding consistency of reward models on English and native-language prompts.
+% Rewritten as option D (one group per research question) by Claude Opus 5.5 (claude-opus-5-5). User prompts: "Can you
+% continue writing the literature review now i want to mention in it just the ones related to expriements ...",
+% "okay merge 4 and 5 and write in in bold run-in headings", "rewrite it with being in option D only as i think that it
+% is very confusing now"; headings removed and replaced by topic sentences for "don't make the question explicitly
+% exist like metaphorically you are answering this question". Claims taken from the abstracts of the PDFs in docs/references.
+
+Reward models often disagree with themselves across languages. M-RewardBench~\cite{gureja2024mrewardbench} translates RewardBench~\cite{lambert2024rewardbench} into 23 languages and finds that reward models are less accurate outside English and that their preferences can change from one language to another. Zhou \etal~\cite{zhou2026lower} show that evaluators score identical pairs differently across languages even at above 90\% pairwise accuracy. CARB~\cite{zhang2025carb} measures the cross-lingual rewarding consistency of reward models on English and native-language prompts. For LLM judges, Fu and Liu~\cite{fu2025judge} report low agreement across languages (Fleiss' $\kappa \approx 0.3$). These studies measure the disagreement but do not try to reduce it; we measure it on parallel English--Arabic pairs and then train to reduce it.
+
+A common response to weak non-English performance is to transfer or retrain reward models across languages. Wu \etal~\cite{wu2024reuse} train a reward model in one language and apply it zero-shot to others, and find that a different-language reward model is sometimes better than a same-language one. Hong \etal~\cite{hong2024xling} show that English reward models transfer strongly, exceeding target-language reward models by 34\% on M-RewardBench. Both report accuracy per language, not whether the two languages agree. Our English-only and bilingual baselines test whether adding Arabic pairs also reduces disagreement.
+
+Closer to our objectives, several methods use English as the reference for other languages, but they train the language model, not the reward model. MAPO~\cite{she2024mapo} rewards answers in other languages for being consistent with the English answer, Language Imbalance Driven Rewarding~\cite{yang2025imbalance} uses the gap between dominant and non-dominant languages as a reward, and implicit cross-lingual rewarding~\cite{yang2025implicit} uses an English model to label preference pairs in other languages. We bring this idea into the reward model loss with margin matching, and its detached variant keeps English fixed as the target. CM-Align~\cite{zhang2025cmalign} notes that English responses are not always of high quality; our selective correction therefore fixes whichever language is wrong instead of always following English. Finally, reward models can rely on misleading cues: Huang \etal~\cite{huang2025posthoc} correct length bias after training, and CAPO~\cite{pokharel2025capo} scales each pair's loss by its confidence to handle noisy multilingual pairs. Since translation changes response length, our length balancing reweights pairs by length ratio during training.
 
 %----------------------------------------------------------------
-\section{Methodology}
+\section{Proposed Method}
 \label{sec:method}
 % Intro paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "you still didn't add any intro paragraph under
 % methadology direct it need to be defined"
@@ -303,7 +318,13 @@ Selective correction & $.866_{\pm .005}$ & $-.200_{\pm .009}$ & $18.2_{\pm .8}$ 
 
 \section{Conclusion}
 \label{sec:conc}
+% Conclusion by Claude Opus 5.5 (claude-opus-5-5). User prompts: "suggest plans for writing the conclusion first", "go for
+% plan 1" (recap -> main lesson -> limitations -> future work; no numbers, they are in the abstract and Results).
+We studied whether reward models prefer the same response when a preference pair is shown in English and in Arabic, and how training can make them agree. Training on both languages is the simplest fix: it reduces flips at no cost in accuracy. Forcing agreement through the loss reduces flips further, but part of this reduction comes from pairs that become wrong in both languages, so a lower flip rate alone can be misleading. Keeping English as a fixed target and moving only Arabic toward it gave the best balance between agreement and accuracy in our experiments.
 
+Our study has limitations. We train a single 0.6B model with one seed per run, so small differences between runs may not hold for other sizes or seeds. Most of our Arabic data is machine-translated, which means some flips come from translation errors rather than from the reward model, and it covers Modern Standard Arabic only, not dialects. Finally, our models are near ceiling on the cultural test sets, so these sets separate the training objectives only weakly.
+
+Future work can extend these objectives to larger models and multiple seeds, incorporate native or dialectal Arabic data.
 
 {\small
 \bibliographystyle{ieee}
