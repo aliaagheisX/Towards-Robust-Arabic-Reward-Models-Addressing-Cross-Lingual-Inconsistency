@@ -5,3 +5,16 @@ __pycache__
 .env
 mlflow.db
 commands.sh
+
+# LaTeX build artifacts (report .tex and .pdf stay tracked)
+docs/paper/*.aux
+docs/paper/*.log
+docs/paper/*.out
+docs/paper/*.toc
+docs/paper/*.lof
+docs/paper/*.lot
+docs/paper/*.bbl
+docs/paper/*.blg
+docs/paper/*.fdb_latexmk
+docs/paper/*.fls
+docs/paper/*.synctex.gz

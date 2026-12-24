@@ -1,0 +1,303 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{iccv}
+\usepackage{times}
+\usepackage{epsfig}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\graphicspath{{../../outputs/eval/plots/}}
+\setlength{\intextsep}{16pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+
+% Include other packages here, before hyperref.
+
+% If you comment hyperref and then uncomment it, you should delete
+% egpaper.aux before re-running latex.  (Or just hit 'q' on the first latex
+% run, let it finish, and you should be clear).
+\usepackage[breaklinks=true,bookmarks=false]{hyperref}
+
+\iccvfinalcopy % *** Uncomment this line for the final submission
+
+\def\iccvPaperID{****} % *** Enter the ICCV Paper ID here
+\def\httilde{\mbox{\tt\raisebox{-.5ex}{\symbol{126}}}}
+
+% Pages are numbered in submission mode, and unnumbered in camera-ready
+%\ificcvfinal\pagestyle{empty}\fi
+\setcounter{page}{1}
+\begin{document}
+
+%%%%%%%%% TITLE
+\title{Toward Arabic}
+
+\author{Aliaa Gheis \and Menna Mohammed \and Yara Hisham \\
+\and Computer Engineering Department \\
+ Faculty of Engineering, Cairo University, Cairo, Egypt
+}
+
+\maketitle
+%\thispagestyle{empty}
+
+
+%%%%%%%%% ABSTRACT
+\begin{abstract}
+
+\end{abstract}
+
+%%%%%%%%% BODY TEXT
+\section{Introduction}
+The development of Large Language Models (LLMs) has significantly advanced Natural Language Processing (NLP), enabling machines to generate human-like text across various applications. However, generating fluent responses does not always guarantee that outputs are helpful, accurate, or aligned with human expectations. Therefore, aligning language models with human preferences has become an important research direction.
+
+One widely used approach is Reinforcement Learning from Human Feedback (RLHF), in which reward models learn to evaluate generated responses based on human preferences. By training on preference data, where humans compare responses and select the better one, reward models assign scores that guide language models toward more desirable outputs.
+
+Although reward modeling has been widely explored in English, its application to Arabic presents unique challenges, including morphological complexity, dialect diversity, code-switching, and spelling variations. Moreover, the limited availability of high-quality Arabic preference datasets makes developing reliable reward models more challenging.
+
+This study investigates reward modeling for Arabic by comparing different neural architectures in their ability to learn human preferences and distinguish between preferred and non-preferred responses. Through experimental evaluation, we aim to assess their performance, identify their strengths and limitations, and contribute to advancing preference-based alignment in Arabic NLP.
+
+% We make four contributions:
+% \begin{enumerate}
+%     \item yy
+% \end{enumerate}
+
+% The paper outline is as follows: Section~\ref{sec:related} reviews 
+% related work. Section~\ref{sec:method} describes the SPARE framework and corruption 
+% protocols. Section~\ref{sec:expSetup} states the setup we used to produce the results.  Section~\ref{sec:results} presents experimental results, and 
+% Section~\ref{sec:conc} concludes with a short discussion of findings, limitations, and 
+% directions for future work.
+
+%----------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+% Citations by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add small description on each dataset very small and
+% active also add citations of each dataset and model we used also add citation to main paper we inspire idea from
+% ("Lower-Resource, Higher Scores", CARB)"
+Our work builds on two studies. Zhou \etal~\cite{zhou2026lower} show that evaluators score identical pairs differently across languages even at above 90\% pairwise accuracy. CARB~\cite{zhang2025carb} measures the cross-lingual rewarding consistency of reward models on English and native-language prompts.
+
+%----------------------------------------------------------------
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Datasets}
+\label{sec:datasets}
+% Datasets, setup and results tables by Claude Opus 5.5 (claude-opus-5-5). User prompt: "in egpaper_final.tex add
+% datasets and expirment setup H200 and results table dont write paragraph or anything creative just what was there"
+% Counts from data/*.jsonl and outputs/eval/results.md; setup from experiments/*/config_h200.yaml and mlflow.db.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr}
+\hline
+Dataset & Split & Pairs \\
+\hline
+UltraFeedback-Arabic & train & 51,040 \\
+Cultural alignment & train & 13,365 \\
+UltraFeedback-Arabic & validation & 2,686 \\
+Cultural alignment & validation & 704 \\
+ArabPref & test (in-domain) & 2,343 \\
+M-RewardBench & test (out-of-domain) & 2,844 \\
+\hline
+\end{tabular*}
+\caption{Parallel English--Arabic preference pairs.}
+\label{tab:datasets}
+\end{table}
+
+\begin{itemize}
+\item \textbf{UltraFeedback-Arabic}~\cite{ultrafeedbackarabic}: translates UltraFeedback~\cite{cui2023ultrafeedback} into Arabic; we pair each row with its English original.
+\item \textbf{Cultural alignment}: the ArabPref training set~\cite{liang2026arabpref}; we drop noisy translations and prompts shared with ArabPref.
+\item \textbf{ArabPref}~\cite{liang2026arabpref}: tests country-conditioned cultural preferences in English and MSA.
+\item \textbf{M-RewardBench}~\cite{gureja2024mrewardbench}: translates RewardBench~\cite{lambert2024rewardbench}; we join it with the English original and drop prompts shared with UltraFeedback.
+\end{itemize}
+ 
+\subsection{Evaluation Metrics}
+
+
+\section{Experimental Setup}
+\label{sec:expSetup}
+% Training paragraph, [TODO] rows and bold best by Claude Opus 5.5 (claude-opus-5-5). User prompt: "bold the best
+% results to make it look clear add also small paragraph on experiment like we fine-tune qwen with loss equation $$
+% write it write three and add [TODO] for the currently running"
+
+We fine-tune Qwen3-0.6B~\cite{yang2025qwen3} with LoRA~\cite{hu2021lora} and a scalar score head on parallel English--Arabic pairs. For a prompt $x$ with chosen $y_c$ and rejected $y_r$ in language $\ell \in \{en, ar\}$, the margin is $m_\ell = r(x_\ell, y_{c,\ell}) - r(x_\ell, y_{r,\ell})$ and the Bradley--Terry loss~\cite{bradley1952rank} is $\mathrm{BT}_\ell = -\mathbb{E}[\log\sigma(m_\ell)]$. We train three objectives.
+
+\textbf{Margin matching}:
+\begin{equation}
+\label{eq:match}
+\mathcal{L} = w_{en}\mathrm{BT}_{en} + w_{ar}\mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[(\bar m_{en} - \bar m_{ar})^2\big],
+\end{equation}
+where $\bar m$ clips the margin to $[-10, 10]$.
+
+\textbf{Length balancing}:
+\begin{equation}
+\label{eq:len}
+\mathrm{BT}_\ell = -\mathbb{E}\big[\omega_{\ell}\log\sigma(m_\ell)\big],
+\end{equation}
+where $\omega_\ell$ gives the short, similar and long groups (chosen/rejected length ratio below $1/1.2$, within, or above $1.2$) equal total weight per source and language, capped at 3.
+
+\textbf{Selective correction}:
+\begin{equation}
+\label{eq:sel}
+\mathcal{L} = \mathrm{BT}_{en} + \mathrm{BT}_{ar} + \lambda\,\mathbb{E}\big[f\,\sigma(-m_{w})\big],
+\end{equation}
+where $f = \mathbb{1}[\mathrm{sign}(m_{en}) \neq \mathrm{sign}(m_{ar})]$ marks a flipped pair, $m_w$ is its nonpositive margin and $\lambda = 1$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll}
+\hline
+GPU & NVIDIA H200 (32GB MIG slice) \\
+Base model & Qwen3-0.6B~\cite{yang2025qwen3} \\
+Precision & bf16 base, bf16 autocast \\
+Trainable & LoRA + score head (fp32) \\
+Attention & SDPA \\
+LoRA~\cite{hu2021lora} & $r=16$, $\alpha=32$, dropout 0.05 \\
+LoRA targets & q, k, v, o, gate, up, down proj \\
+Max length & 1024 tokens \\
+Pairs per step & 32 \\
+Batch $\times$ accum. & $4\times8$ (EN only), $2\times16$ (others) \\
+Optimizer & AdamW (fused), lr $2\times10^{-4}$, wd 0 \\
+Schedule & cosine, warmup 3\% \\
+Grad clip & 1.0 \\
+Epochs / steps & 1 / 2,012 \\
+Group by length & 50 steps \\
+Seed & 0 \\
+\hline
+\end{tabular*}
+\caption{Training setup.}
+\label{tab:setup}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccr}
+\hline
+Run & $w_{en}$ & $w_{ar}$ & $\lambda$ & Batch & Time \\
+\hline
+BT EN only & 1 & 0 & 0 & 4 & 1.79h \\
+BT EN+AR & 1 & 1 & 0 & 2 & 3.40h \\
+Matching $\lambda=0.1$ & 1 & 1 & 0.1 & 2 & 3.45h \\
+Matching $\lambda=0.5$ & 1 & 1 & 0.5 & 2 & 3.47h \\
+Length balancing & 1 & 1 & 0 & 2 & [TODO] \\
+Selective correction & 1 & 1 & 1 & 2 & [TODO] \\
+\hline
+\end{tabular*}
+\caption{Training runs. Loss: Eq.~\ref{eq:match}; length balancing adds Eq.~\ref{eq:len}; selective correction uses Eq.~\ref{eq:sel}.}
+\label{tab:runs}
+\end{table}
+
+\section{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l|ccc|ccc|ccc|ccc}
+\hline
+ & \multicolumn{3}{c|}{Val UltraFeedback} & \multicolumn{3}{c|}{Val cultural} & \multicolumn{3}{c|}{ArabPref} & \multicolumn{3}{c}{M-RewardBench} \\
+Model & Acc EN & Acc AR & Flip & Acc EN & Acc AR & Flip & Acc EN & Acc AR & Flip & Acc EN & Acc AR & Flip \\
+\hline
+Skywork-Reward-V2 0.6B & 76.4 & 66.8 & 25.9 & 91.5 & 77.7 & 22.0 & 90.9 & 79.0 & 20.8 & 87.6 & 76.2 & 17.7 \\
+Skywork-Reward-V2 1.7B & \textbf{78.7} & 70.7 & 21.5 & 92.0 & 88.1 & 13.6 & 93.1 & 88.8 & 11.2 & \textbf{92.3} & \textbf{81.8} & 14.2 \\
+\hline
+BT EN only & 76.8 & 71.2 & 19.8 & 98.9 & 96.0 & 3.4 & 98.6 & 97.1 & 3.2 & 71.3 & 66.0 & 15.6 \\
+BT EN+AR & 77.2 & 73.8 & 13.7 & \textbf{99.0} & 97.7 & 1.8 & \textbf{99.1} & \textbf{98.4} & 2.0 & 71.6 & 66.1 & 14.0 \\
+Matching $\lambda=0.1$ & 76.8 & \textbf{74.3} & 9.6 & 98.2 & \textbf{97.9} & 0.9 & 99.0 & \textbf{98.4} & \textbf{1.5} & 68.9 & 66.0 & 10.3 \\
+Matching $\lambda=0.5$ & 74.9 & 73.0 & \textbf{7.4} & 98.2 & 97.7 & \textbf{0.7} & 98.7 & \textbf{98.4} & 1.6 & 66.5 & 64.3 & \textbf{8.1} \\
+Length balancing & \multicolumn{12}{c}{[TODO]} \\
+Selective correction & \multicolumn{12}{c}{[TODO]} \\
+\hline
+\end{tabular*}
+\caption{Accuracy and flip rate (\%) on English and Arabic sides of each pair. Flip: EN and AR preferences disagree (lower is better). Best per column in bold. Baselines: Skywork-Reward-V2~\cite{liu2025skyworkv2}.}
+\label{tab:results}
+\end{table*}
+
+
+\section{Conclusion}
+\label{sec:conc}
+
+
+{\small
+\bibliographystyle{ieee}
+\bibliography{egbib}
+}
+
+\section{Appendix}
+% Appendix figures by Claude Opus 5.5 (claude-opus-5-5). User prompt: "add all plots in appendix for now add [TODO]
+% to some later". Plots from outputs/eval/plots (src/plots/plot.py); their labels still use run ids 00--03.
+
+[TODO] Plots for length balancing and selective correction.
+
+[TODO] Regenerate plots with run names instead of run ids.
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.48\textwidth]{flip.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{spearman.pdf}
+\caption{Left: flip rate per model. Right: Spearman correlation of EN vs AR rewards per model.}
+\label{fig:flip}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.7\textwidth]{accuracy.pdf}
+\caption{EN and AR accuracy per model; the line length is the language gap.}
+\label{fig:accuracy}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.7\textwidth]{consistency.pdf}
+\caption{Flip rate, Spearman EN vs AR, and EN/AR accuracy per model and dataset.}
+\label{fig:consistency}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{agreement.pdf}
+\caption{Both right / only EN right / only AR right / both wrong per model.}
+\label{fig:agreement}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{margins.pdf}
+\caption{Margin $z(\text{chosen}) - z(\text{rejected})$, EN next to AR ($>0$: pair is right).}
+\label{fig:margins}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{gap.pdf}
+\caption{$z(\text{AR}) - z(\text{EN})$ of the same response (0: same reward in both languages).}
+\label{fig:gap}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{rewards.pdf}
+\caption{Z-scored rewards of chosen and rejected responses per model, EN and AR.}
+\label{fig:rewards}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{scatter.pdf}
+\caption{EN vs AR z-scored reward of each response; $\rho$: Spearman correlation.}
+\label{fig:scatter}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=0.8\textwidth]{groups.pdf}
+\caption{Flip, EN accuracy and AR accuracy per group: source dataset for validation, category for test sets.}
+\label{fig:groups}
+\end{figure*}
+
+
+
+
+\end{document}
