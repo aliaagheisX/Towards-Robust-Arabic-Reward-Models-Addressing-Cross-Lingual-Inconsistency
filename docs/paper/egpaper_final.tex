@@ -52,12 +52,22 @@ One widely used approach is Reinforcement Learning from Human Feedback (RLHF), i
 
 Although reward modeling has been widely explored in English, its application to Arabic presents unique challenges, including morphological complexity, dialect diversity, code-switching, and spelling variations. Moreover, the limited availability of high-quality Arabic preference datasets makes developing reliable reward models more challenging.
 
-This study investigates reward modeling for Arabic by comparing different neural architectures in their ability to learn human preferences and distinguish between preferred and non-preferred responses. Through experimental evaluation, we aim to assess their performance, identify their strengths and limitations, and contribute to advancing preference-based alignment in Arabic NLP.
+% Problem paragraph (moved from Methodology) and contributions by Claude Opus 5.5 (claude-opus-5-5). User prompt: "I feel
+% like we can remove some part of methodology and move it to intro and add last bullet points on our contribution".
+% Numbers and metric names removed for the prompt "remove numbers and metrics in intro".
+% Simplified for the prompt "I feel like we still can make it more easy understandable".
+% Rewritten after a reviewer-agent pass (Claude Opus 5.5) for the prompt "now from techincal writing guides spawn an
+% agent that judge 4 bullet points with their paragraph and you update it again". Claims checked against tab:results.
+% Contributions restored to the pre-review version for the prompt "return back the 4 contributions they were actually good".
+Multilingual reward models are trained on both English and Arabic, and are expected to prefer the same response in either language. We find this often fails: given the same prompt and two responses, a model can prefer one in English and the other in Arabic. We aim to reduce this disagreement without making the model worse at picking the better response.
 
-% We make four contributions:
-% \begin{enumerate}
-%     \item yy
-% \end{enumerate}
+We make four contributions:
+\begin{enumerate}
+\item We show that public reward models often disagree between English and Arabic, even when they judge each language well.
+\item We show that training on Arabic examples as well reduces the disagreement but does not remove it: understanding Arabic is not enough, so the model also needs to be trained to agree across languages.
+\item We add a training term that pushes the English and Arabic scores to match. It reduces disagreement further but makes the model judge answers less well. If only the Arabic scores are moved toward the English ones, and English is left as it is, most of the improvement remains and much less is lost.
+\item We try two other training changes. The first balances training examples by answer length, so the model cannot simply prefer the longer answer. The second acts only on examples where the two languages disagree, and corrects the language that picked the worse answer. Neither clearly reduces disagreement more than training on both languages.
+\end{enumerate}
 
 % The paper outline is as follows: Section~\ref{sec:related} reviews 
 % related work. Section~\ref{sec:method} describes the SPARE framework and corruption 
@@ -78,7 +88,7 @@ Our work builds on two studies. Zhou \etal~\cite{zhou2026lower} show that evalua
 \label{sec:method}
 % Intro paragraph by Claude Opus 5.5 (claude-opus-5-5). User prompt: "you still didn't add any intro paragraph under
 % methadology direct it need to be defined"
-We study whether a reward model prefers the same response to a prompt in English and in its Arabic translation. Each example is a parallel pair $\{(x, y_c, y_r)_{en}, (x, y_c, y_r)_{ar}\}$ of a prompt $x$, a chosen response $y_c$ and a rejected response $y_r$, where the Arabic tuple translates the English one; we write $x_\ell, y_{c,\ell}, y_{r,\ell}$ for the elements in language $\ell \in \{en, ar\}$. A reward model $r$ gives a scalar score to a prompt--response pair, and the margin $m_\ell = r(x_\ell, y_{c,\ell}) - r(x_\ell, y_{r,\ell})$ is positive when it prefers the chosen response. A pair \emph{flips} when $m_{en}$ and $m_{ar}$ have different signs. Our goal is to lower the flip rate without lowering accuracy in either language. Sec.~\ref{sec:datasets} describes the data, Sec.~\ref{sec:objectives} the training objectives, and Sec.~\ref{sec:metrics} the evaluation metrics.
+Each example is a parallel pair $\{(x, y_c, y_r)_{en}, (x, y_c, y_r)_{ar}\}$ of a prompt $x$, a chosen response $y_c$ and a rejected response $y_r$, where the Arabic tuple translates the English one; we write $x_\ell, y_{c,\ell}, y_{r,\ell}$ for the elements in language $\ell \in \{en, ar\}$. A reward model $r$ gives a scalar score to a prompt--response pair, and the margin $m_\ell = r(x_\ell, y_{c,\ell}) - r(x_\ell, y_{r,\ell})$ is positive when it prefers the chosen response. A pair \emph{flips} when $m_{en}$ and $m_{ar}$ have different signs.
 
 \subsection{Datasets}
 \label{sec:datasets}
