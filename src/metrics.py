@@ -1,4 +1,3 @@
-"""Consistency and accuracy metrics on cached scores {"en_chosen": [N], "en_rejected", "ar_chosen", "ar_rejected"}."""
 
 import numpy as np
 from scipy.stats import spearmanr

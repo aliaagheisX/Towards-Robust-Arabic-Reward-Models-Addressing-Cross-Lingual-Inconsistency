@@ -1,11 +1,4 @@
-"""
-Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
-python -m src.train_rm experiments/02_train_reward_bradley_consistency_lambda_0.1/config.yaml
-
-One loss covers B0 / B2 / B3: 
-    w_en * BT_en + w_ar * BT_ar + lam * mean((m_en - m_ar)^2)
-"""
 
 import sys
 import json

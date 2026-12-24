@@ -1,15 +1,3 @@
-"""
-Score trained checkpoints and off-the-shelf reward models on parallel EN-AR sets, then report consistency and accuracy.
-
-python -m src.evaluate experiments/eval/config.yaml
-
-Per model and dataset (parallel pairs only, both languages present):
-  consistency: flip, spearman (EN vs AR scores of the same response), z-scored AR-EN gap, mean |margin| per language,
-               and the agreement table (both right / both wrong / only EN right / only AR right)
-  accuracy:    acc_en, acc_ar
-95% paired-bootstrap intervals for every metric, and for the differences listed under `compare`.
-Scores are cached in output_dir/scores, so re-runs only score new models.
-"""
 
 import sys
 import json

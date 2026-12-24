@@ -1,11 +1,4 @@
-"""
-Build the comparison tables from the scores cached by src/evaluate.py (output_dir/scores/<model>/<dataset>.npz).
 
-python -m src.compare experiments/eval/config.yaml
-
-Per model and dataset: consistency and accuracy metrics with 95% paired-bootstrap intervals, and the differences
-listed under `compare`. Writes output_dir/metrics.json and output_dir/results.md.
-"""
 
 import sys
 import json

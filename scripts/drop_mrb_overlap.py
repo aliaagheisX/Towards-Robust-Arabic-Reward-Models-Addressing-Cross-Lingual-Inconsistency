@@ -1,9 +1,4 @@
-"""
-Drop M-RewardBench pairs whose prompt is in the training data from an already downloaded test.jsonl and from the
-cached eval scores (same rows of every <scores>/*/m_rewardbench.npz), so nothing has to be re-scored. Safe to re-run.
 
-python scripts/drop_mrb_overlap.py --root data --scores outputs/eval/scores
-"""
 
 import sys
 import argparse

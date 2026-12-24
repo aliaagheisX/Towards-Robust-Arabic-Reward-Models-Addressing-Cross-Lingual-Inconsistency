@@ -1,15 +1,4 @@
-"""
-Train a Bradley-Terry reward model (Qwen + LoRA) on parallel English-Arabic pairs.
 
-python -m src.train_rm_server experiments/02_train_reward_bradley_consistency_lambda_0.1/config_h200.yaml
-mlflow ui   # browse runs (same folder, or set mlflow_tracking_uri / MLFLOW_TRACKING_URI)
-
-One loss covers B0 / B2 / B3:
-    w_en * BT_en + w_ar * BT_ar + lam * mean((m_en - m_ar)^2)
-Opt-in (absent / null / false = old behavior, so old configs reproduce exactly):
-    loss.length_balance: {similar_ratio, max_weight}  weights BT by length group per source and language
-    loss.correction: true                             replaces margin matching with selective flip repair
-"""
 
 import sys
 import json

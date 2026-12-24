@@ -1,15 +1,3 @@
-"""
-Write error samples for manual / agent review, from the cached eval scores:
-  outputs/<model>/error_analysis/<group>_samples.md
-
-python scripts/error_samples.py experiments/eval/config.yaml --n 30
-
-Groups: validation by source, arabpref (all categories), m_rewardbench by category.
-Classes per group: ar_error_only (EN right, AR wrong), en_error_only (AR right, EN wrong), both_wrong.
-Up to n random pairs per class (seed 0). Every sample shows the margins of all models, so a reviewer can see
-whether a pair broke between experiments (e.g. right in 01, wrong in 02).
-"""
-
 import sys
 import json
 import random
